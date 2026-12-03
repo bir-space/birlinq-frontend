@@ -858,3 +858,67 @@ channels, privacy rules — belongs to the backend log. Reference it from here, 
   everywhere, and a fourth override would be written the same wrong way). A `Label`
   component instead of a utility (a component for one `<p>` with a class is ceremony; the
   utility works in server components and on `<h2>`/`<span>` alike).
+
+## FE-019 — Verification gates: ESLint, Vitest, CI, `noindex` on private routes
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Owner:** Frontend lead (requested by the owner: "close the verification gaps")
+- **Context:** CLAUDE.md listed three known gaps. `apps/web` had a `lint` script (`next lint`)
+  with no ESLint behind it, so "lint" was not a check. There were no tests and no CI:
+  `typecheck` and `build` ran only when someone remembered, and neither says anything about
+  behaviour — nor about the locale key sets, which were diffed by hand and are the most
+  common self-inflicted bug here. And only `/p/[alias]` set `robots`: the cabinet, the auth
+  and activation flows, the scan page and the whole `/mock` tree were indexable, and there
+  was no `robots.txt`.
+- **Decision:**
+  - **ESLint 9 + `eslint-config-next` 15** (`next/core-web-vitals`, `next/typescript`) in
+    `apps/web`, flat config through `@eslint/eslintrc`'s `FlatCompat`, run as
+    `eslint --max-warnings 0 .` — not `next lint`, which Next 15.5 deprecates. A warning
+    fails the gate; a rule that does not fit is turned off in the config with its reason,
+    not tolerated as noise. Two adjustments: `_`-prefixed names are exempt from
+    `no-unused-vars` (the `/mock` endpoints keep the real signatures), and
+    `@next/next/no-img-element` is off — every `<img>` here is a backend-served upload, a
+    `blob:` preview or a `data:` QR code, where `next/image` buys nothing without an image
+    optimizer in front of the backend. The first run's real findings (four unused imports,
+    two effects missing the stable `api` dependency) were fixed, not suppressed.
+  - **Vitest 4** at the root, `node` environment, pure logic only:
+    `packages/**/*.test.ts` and `apps/web/src/**/*.test.ts`. No DOM, no component tests —
+    those need their own decision. The first suite covers `auth-normalize`,
+    `field-errors` and `plate`, plus two structural checks that replace manual review:
+    - `packages/i18n/src/messages.test.ts`: every namespace has the same key set in RU, KK
+      and EN, no empty strings, and the same ICU argument names per key (invariant 5).
+    - `packages/boundaries.test.ts`: `api`, `core`, `i18n` and `platform` import nothing
+      from Next, next-intl, react-dom, React Native or Expo and read no `process.env`,
+      `window`, `document`, `navigator` or browser storage — the "platform-free" rule from
+      `docs/architecture/monorepo.md`, enforced instead of recommended.
+  - **GitHub Actions** (`.github/workflows/ci.yml`) on every pull request and on pushes to
+    `master`: `npm ci`, `typecheck` (web + mobile), `lint`, `test`, `build`. No deploy step.
+  - **Private routes answer `X-Robots-Tag: noindex, nofollow`**, set in `next.config.ts`
+    for `dashboard`, `mock`, `login`, `register`, `forgot-password`, `reset-password`,
+    `verify-email`, `activate`, `q` and `p`, with and without the `kk`/`en` prefix (the
+    locale list comes from `@birlinq/i18n`). Indexable: the landing, the guide and the four
+    legal pages. `app/robots.ts` allows everything and disallows nothing.
+- **Rationale:** A header, not `metadata.robots`: most of these pages are client components
+  and cannot export metadata, and a header covers a page added under one of the prefixes
+  later without anyone remembering to opt it out. No `Disallow`: a crawler blocked by
+  `robots.txt` never fetches the page, never sees `noindex`, and can still index the bare URL
+  from a link. The locale and boundary checks are tests rather than scripts so there is one
+  command and one CI step, and so a failure reads as an assertion with the missing key in it.
+- **Alternatives considered:** ESLint 10 (`eslint-config-next` 15 declares ESLint ≤ 9; the
+  move belongs with Next 16). `next lint` (deprecated, removed in Next 16). Jest (needs a
+  transform setup for TypeScript and ESM that Vitest does not). A separate ESLint config for
+  `packages/*` with `no-restricted-imports` (needs its own TypeScript parser dependency for a
+  rule a test expresses in thirty lines). `robots.txt` `Disallow` for the private routes
+  (defeats `noindex`, see above). A `layout.tsx` with `metadata.robots` per private subtree
+  (ten new files, and the auth pages have no shared parent).
+- **Consequences:**
+  - New dev dependencies: `eslint`, `eslint-config-next`, `@eslint/eslintrc` (`apps/web`),
+    `vitest` (root). No runtime dependency changes.
+  - Before every commit: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+    `next build` also runs the lint, so a lint failure now fails the build.
+  - The plate test pins current behaviour: Cyrillic look-alike letters (`А`, `В`, `С`…)
+    typed on a Russian layout are dropped, not transliterated. Whether that is right is a
+    product question; the test makes changing it a visible decision.
+  - Still not covered: component and end-to-end behaviour, accessibility, and the mobile
+    app beyond `typecheck` (it has `expo-doctor` and `bundle:check`, which CI does not run).

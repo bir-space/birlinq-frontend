@@ -39,8 +39,9 @@ touching anything visual.
 - Backend runs separately (`php artisan serve`, local OpenServer/Laragon) at
   `http://localhost:8000/api/v1` — set via `NEXT_PUBLIC_API_URL` in `apps/web/.env.local`
   (copy from `apps/web/.env.example`; never commit it)
-- Dev: `npm run dev` → `http://localhost:3000`. Verify with `npm run typecheck` and
-  `npm run build` before calling anything done — both must be clean.
+- Dev: `npm run dev` → `http://localhost:3000`. Verify with `npm run typecheck`,
+  `npm run lint`, `npm test` and `npm run build` before calling anything done — all four
+  must be clean. CI runs the same four on every pull request (FE-019).
 - If you're an agent running in a cloud sandbox without network access to
   `registry.npmjs.org`: you cannot run `npm install` there. Do the file work, then hand off
   the actual `npm install`/`npm run build` verification to the user's machine — don't claim
@@ -177,9 +178,11 @@ the working reference; this file is the rules.
 ### Per-task discipline
 - Use the task list (`TaskCreate`/`TaskUpdate` in Cowork, `TodoWrite` in Claude Code) for
   anything with more than 2–3 distinct steps.
-- After any non-trivial change: `npm run typecheck`, then re-check that translation keys you
-  added exist in all three locale files (mismatched key sets are the most common self-inflicted
-  bug in this repo — check by diffing key sets, not by eyeballing).
+- After any non-trivial change: `npm run typecheck` and `npm test`. `npm test` includes the
+  locale check (`packages/i18n/src/messages.test.ts`): same keys, no empty strings and the
+  same ICU placeholders in RU, KK and EN — mismatched key sets are the most common
+  self-inflicted bug in this repo. It also enforces that `packages/*` stay platform-free
+  (`packages/boundaries.test.ts`).
 - Show what changed before large rewrites; prefer editing existing components over
   duplicating them with a new name.
 
@@ -196,12 +199,12 @@ the sections above: when a skill's advice contradicts Stack, Critical Invariants
 | New feature or page | `feature-dev:feature-dev` | An architectural choice still needs an approved `FE-NNN` entry **before** implementation; the skill's blueprint does not replace it |
 | React / Next.js performance | `vercel:react-best-practices` | Applies to `apps/web` (App Router). Ignore any rule that needs a new dependency or a state manager |
 | Bug | `engineering:debug`; with a Jam link, read its console and network logs first (Jam connector) | Reproduce against the real backend or the `/mock` tree, say which |
-| Before every commit | `npm run typecheck`, `npm run build`, key-set diff of the three locales | See "Verification gaps" below for what this does not cover |
+| Before every commit | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` | Lint runs with `--max-warnings 0`: fix a warning or turn the rule off in `apps/web/eslint.config.mjs` with its reason — never `eslint-disable` to get green. See "Verification gaps" below for what this does not cover |
 | Before a PR | `pr-review-toolkit:review-pr`, always with `silent-failure-hunter` | `publicApi.trackEvent` is fire-and-forget by design — not a finding. A swallowed error in `packages/api/src/client.ts` (refresh-on-401) always is |
 | PR already on GitHub | `code-review:code-review`; PRs and issues through the `github` plugin | Don't also run `engineering:code-review` — one review pass, not three |
 | Security | `claude-security` (scan changes) on anything touching `packages/api/src/client.ts`, `lib/auth/*`, `lib/push.ts`, `public/sw.js`, or the public forms (scenario, lead, abuse) | Invariant 3 (JWT) and invariant 8 (PrivacyFilter) are the threat model; a "simplification" there is a finding |
 | Accessibility | `design:accessibility-review` before shipping a public or auth page | Fix contrast with the contrast tokens in `CONVENTIONS.md`, never a hand-picked hex |
-| Indexing / metadata | `seo-audit:technical-seo-code-audit` when a change touches `generateMetadata`, `robots`, `manifest.ts`, `middleware.ts` or route structure | Public cards (`/p/[alias]`) are `noindex` on purpose — never "fix" that |
+| Indexing / metadata | `seo-audit:technical-seo-code-audit` when a change touches `generateMetadata`, `robots`, `manifest.ts`, `middleware.ts` or route structure | Public cards (`/p/[alias]`) are `noindex` on purpose — never "fix" that. A new private top-level route goes into `NOINDEX_PREFIXES` in `apps/web/next.config.ts`; never add a `Disallow` to `robots.ts` (FE-019) |
 | Design from Figma | Figma connector, as described in "Working Approach" | Quota is low: batch reads |
 | UX copy | `design:ux-copy` | Output lands in `packages/i18n/messages`, all three locales |
 | Release | `engineering:deploy-checklist` on top of the README deploy checklist | README wins on order and env vars (`NEXT_PUBLIC_*` are inlined at build) |
@@ -215,18 +218,17 @@ the sections above: when a skill's advice contradicts Stack, Critical Invariants
 - Postman as a contract source — the contract is `../birlinq-backend/docs/api/openapi.yaml`.
 - `code-modernization:*` — nothing here is legacy.
 
-### Verification gaps (known, not yet decided)
-- **No ESLint.** `apps/web` has a `lint` script (`next lint`) but no ESLint dependency or
-  config, so `npm run lint` is not a check. Don't run it and don't report lint as passed.
-  Adding ESLint is a new dev dependency: ask first, then log an `FE-NNN` entry.
-- **No tests, no CI.** `typecheck` + `build` are the only automated gates. Don't claim
-  behaviour is verified by them. Pure logic in `packages/*` (`auth-normalize.ts`,
-  `field-errors.ts`, `apps/web/src/lib/plate.ts`) is where a first test runner would pay
-  off — same rule: propose, get approval, log the decision.
-- **Indexing of non-public routes is unguarded.** Only `/p/[alias]` sets `robots`. The
-  `/mock/*` tree, the cabinet and the auth pages carry no `noindex` and there is no
-  `robots.ts`. Flag this whenever a task touches routing or metadata; fixing it is its own
-  task.
+### Verification gaps (what the gates still do not cover)
+Closed by FE-019: ESLint, unit tests, CI, the locale key-set check, the package boundary
+check, and `noindex` on private routes. What remains:
+- **No component, end-to-end or accessibility tests.** Vitest runs pure logic in a `node`
+  environment only. A green suite says nothing about what a page renders or how a flow
+  behaves against the backend — don't claim it does. Adding a DOM environment or a browser
+  runner is a new dev dependency: propose, get approval, log an `FE-NNN` entry.
+- **Mobile is typechecked only.** CI does not run `expo-doctor` or `bundle:check`; run them
+  by hand from `apps/mobile` for any change that touches the app or `packages/*`.
+- **Lint covers `apps/web` only.** `packages/*` are guarded by `typecheck` (through both apps)
+  and the boundary test, not by ESLint.
 
 ## Anti-Patterns I Will Reject
 

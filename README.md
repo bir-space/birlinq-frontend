@@ -18,7 +18,7 @@ NEXT_PUBLIC_VAPID_PUBLIC_KEY=   # публичный VAPID-ключ, выдаё�
 NEXT_PUBLIC_APP_URL=            # публичный origin фронта (https://…, без слэша в конце): уходит в QR-код и ссылки визитки, вшивается при next build; пусто = origin браузера, для локальной проверки этого достаточно
 ```
 
-Проверки: `npm run typecheck`, `npm run build`. Для мобильного — `npx expo-doctor` и `npm run bundle:check` из `apps/mobile`.
+Проверки (FE-019, их же гоняет CI на каждый PR): `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. Для мобильного — `npx expo-doctor` и `npm run bundle:check` из `apps/mobile`.
 
 ### Push-уведомления: где работают и как проверить
 
