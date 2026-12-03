@@ -119,6 +119,7 @@
       "plate": "Plate number",
       "year": "Model year"
     },
+    "plateFormatHint": "Kazakhstan format is 123 ABC 02. Save a foreign plate exactly as it is.",
     "saved": "Saved",
     "saveError": "Couldn't save. Please try again.",
     "sectionPrivacy": "Privacy",

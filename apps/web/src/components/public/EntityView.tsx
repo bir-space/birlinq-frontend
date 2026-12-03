@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { PARTNERS } from "@/components/partner/partners";
 import { LeadForm } from "./LeadForm";
+import { formatPlate } from "@/lib/plate";
 import {
   IconCar,
   IconChevronRight,
@@ -82,7 +83,7 @@ export function EntityView({
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             {vehicle?.license_plate && (
               <span className="inline-flex items-center rounded-lg border border-line bg-ink-soft px-2 py-0.5 font-mono text-[12px] font-semibold tracking-wider text-white">
-                {vehicle.license_plate}
+                {formatPlate(vehicle.license_plate)}
               </span>
             )}
             {vehicle?.year && (

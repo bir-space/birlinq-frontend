@@ -7,7 +7,7 @@ import { entityLabel, qrPartner } from "@birlinq/api";
 import { useApi, useHref } from "@birlinq/platform";
 import { ApiRequestError } from "@birlinq/api";
 import type { Entity, PrivacySettings, QrCode } from "@birlinq/api";
-import { normalizePlate } from "@/lib/plate";
+import { isKzPlate, normalizePlate } from "@/lib/plate";
 import { PartnerMark } from "@/components/partner/PartnerMark";
 import { PartnerTheme } from "@/components/partner/PartnerTheme";
 import { PARTNERS } from "@/components/partner/partners";
@@ -426,6 +426,11 @@ function QrDetail({ id }: { id: string }) {
                   value={form.plate}
                   onChange={(e) =>
                     updateForm({ plate: normalizePlate(e.target.value) })
+                  }
+                  hint={
+                    form.plate && !isKzPlate(form.plate)
+                      ? t("detail.plateFormatHint")
+                      : undefined
                   }
                   autoCapitalize="characters"
                   maxLength={20}

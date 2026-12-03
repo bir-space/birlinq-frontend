@@ -59,6 +59,7 @@
     "plate": "Plate number",
     "plateOptional": "optional",
     "platePlaceholder": "123ABC02",
+    "plateFormatHint": "Kazakhstan format is 123 ABC 02. Save a foreign plate exactly as it is.",
     "plateBannerTitle": "Plate number is hidden by default",
     "plateBannerText": "It is shown only if you allow it",
     "photoHint": "You can add a photo later in the dashboard",
