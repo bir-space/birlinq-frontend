@@ -113,7 +113,7 @@ export function QrPanel({
       <QrImage text={url} alt={alt} />
 
       <div className="flex w-full flex-col items-center gap-1">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-2">
+        <span className="eyebrow">
           {t("qrPage.linkLabel")}
         </span>
         <a

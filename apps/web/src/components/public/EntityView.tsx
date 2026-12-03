@@ -89,7 +89,7 @@ export function EntityView({
               <span className="text-[12px] text-muted-2">{vehicle.year}</span>
             )}
             {payload.meta.privacy_badge !== false && (
-              <Badge tone="accent" className="normal-case tracking-normal">
+              <Badge tone="accent">
                 <IconShieldCheck className="size-3" />
                 {t("entity.hiddenBadge")}
               </Badge>

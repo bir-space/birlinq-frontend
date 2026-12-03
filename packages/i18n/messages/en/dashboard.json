@@ -205,7 +205,7 @@
       "atKm": "at {n} km",
       "orAtKm": "or at {n} km",
       "none": "—",
-      "rule": "Due by the rule “every 10,000 km or 12 months, whichever comes first”",
+      "rule": "The reminder is counted from the date and mileage of the last service — record it below",
       "form": {
         "title": "Record the last service",
         "date": "Date of the last service",

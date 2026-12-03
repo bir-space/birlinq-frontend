@@ -76,7 +76,7 @@ export function ContactTiles({
               <ChannelIcon channel={tile.channel} className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] uppercase tracking-wide text-(--card-muted)">
+              <span className="block text-[12px] text-(--card-muted)">
                 {t(tile.channel)}
               </span>
               <span className="block truncate text-[14px] font-medium">

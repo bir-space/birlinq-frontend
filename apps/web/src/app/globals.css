@@ -47,6 +47,18 @@ body {
   --color-accent-text: var(--color-accent);
 }
 
+/* ---------- Labels ---------- */
+/* The quiet label above a block (a section name, a figure's caption, a day
+   group). Sentence case on purpose (FE-018): the tracked all-caps eyebrow
+   was decoration, and a label is read, not looked at. The messages carry
+   the case; this class only sizes and dims. */
+@utility eyebrow {
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--color-muted-2);
+}
+
 /* ---------- Brand gradient utilities ---------- */
 /* Diagonal blue → ice → violet, matching the "bq" mark exactly. */
 

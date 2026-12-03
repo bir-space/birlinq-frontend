@@ -94,7 +94,7 @@ export function StatsSection({ id }: { id: string }) {
 
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-2">
+              <p className="eyebrow">
                 {t("daily")}
               </p>
               <p className="flex items-center gap-3 text-[11px] text-muted-2">
@@ -135,7 +135,7 @@ export function StatsSection({ id }: { id: string }) {
           </div>
 
           <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-2">
+            <p className="eyebrow mb-2">
               {t("byChannel")}
             </p>
             <ChannelList
@@ -146,7 +146,7 @@ export function StatsSection({ id }: { id: string }) {
           </div>
 
           <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-2">
+            <p className="eyebrow mb-2">
               {t("referrers")}
             </p>
             {/* Hosts only (D-045): the server never keeps the path of a

@@ -49,6 +49,13 @@ export function formatShortDay(ymd: string, locale: string): string {
   return date.toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
+/** "14 мая" for an ISO timestamp — when something was last touched. */
+export function formatDay(iso: string, locale: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString(locale, { day: "numeric", month: "long" });
+}
+
 /** "14 мая 2026, 12:34" for an ISO timestamp; "—" when it is null. */
 export function formatDateTime(iso: string | null, locale: string): string {
   if (!iso) return "—";

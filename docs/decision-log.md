@@ -820,3 +820,41 @@ channels, privacy rules — belongs to the backend log. Reference it from here, 
 | FE-003 | Does sticker activation live on the web, in the app, or both? Web-first is the working assumption — a physical sticker should not require an install to work — but the answer sets the priority of the activation flow in React Native | Product | Before mobile step 6 |
 | FE-004 | Fate of the web cabinet once the native one exists. Under an app-first premise it may need no counterpart at all | Product | After mobile step 5 |
 | FE-005 | `core.autocrlf` is enabled in this working copy while the project convention is LF. Decide the normalisation — `.gitattributes` versus per-machine config — before it produces a noisy diff | Frontend lead | Before step 2 |
+
+## FE-018 — Labels and badges are sentence case; one `eyebrow` utility
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Owner:** Frontend lead
+- **Context:** A design review of the cabinet found that every small label — the name of a
+  section, a figure's caption, a day group in the interactions list, the status pill —
+  was set as tracked, bold, upper-case 11px text. `SectionLabel` and `Badge` did it, and
+  the same class string was pasted inline in fifteen more places. Two things were wrong
+  with it. It is the template chrome of a generated page: all-caps eyebrows and all-caps
+  pills appear whatever the product, and read as decoration rather than as hierarchy. And
+  it was silently broken: `Badge` applies `uppercase`, and the three call sites that
+  passed `className="normal-case"` to undo it never won, because Tailwind v4 emits
+  `.uppercase` after `.normal-case` — a sentence such as "Нет данных о последнем ТО" rendered
+  in caps with nobody noticing. The Figma file has the upper-case treatment; this is a
+  deliberate step away from it, approved in review.
+- **Decision:**
+  - **Nothing in the product UI is upper-cased by CSS.** The messages carry the case;
+    `text-transform` is not used for labels, section names or badges. `Badge` is 12px
+    semibold in the message's own case. `SectionLabel` is 13px semibold `text-muted`.
+  - **One `eyebrow` utility** (`globals.css`, 12px / 600 / `muted-2`) replaces the pasted
+    class string for the quiet label above a block. A new label uses it or `SectionLabel`;
+    the string `text-[11px] font-bold uppercase tracking-wider` is not to come back.
+  - **The public card follows**: its section headings and tile captions drop the caps
+    too, keeping the theme's `--card-muted` colour, so the card a visitor sees matches the
+    editor that made it.
+  - **Out of scope**: the landing (`TrustStrip`, the vertical pills in `Verticals`) is
+    marketing and stays with Figma; the sticker-code input (`EntryStep`, spaced caps for
+    a code the visitor types from paper) and the partner wordmark are not labels.
+- **Rationale:** A label is read, not looked at; caps and tracking make it slower to read
+  and louder than the content it labels. Removing the transform also removes the override
+  bug class entirely — there is nothing to override. The utility makes the next change a
+  one-line one.
+- **Alternatives considered:** Fixing only the three broken overrides (keeps the caps
+  everywhere, and a fourth override would be written the same wrong way). A `Label`
+  component instead of a utility (a component for one `<p>` with a class is ceremony; the
+  utility works in server components and on `<h2>`/`<span>` alike).

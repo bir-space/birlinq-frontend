@@ -59,7 +59,7 @@ export function ThankYouScreen({
       {/* Owner's "show_message" action */}
       {ownerMessage && (
         <Card className="mt-6">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-2">
+          <p className="eyebrow">
             {t("thanks.ownerMessage")}
           </p>
           <p className="mt-2 text-[14px] leading-relaxed">{ownerMessage}</p>

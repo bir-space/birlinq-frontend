@@ -100,7 +100,7 @@ export default async function MockIndexPage({ params }: Props) {
         <div className="mt-8 flex flex-col gap-8">
           {sections.map((section) => (
             <section key={section.title}>
-              <h2 className="mb-3 text-[13px] font-bold uppercase tracking-wider text-muted-2">
+              <h2 className="mb-3 text-[13px] font-semibold text-muted-2">
                 {section.title}
               </h2>
               <Card className="flex flex-col !p-0">

@@ -133,7 +133,7 @@ export function ThemePicker({
       </div>
 
       <div>
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-2">
+        <p className="eyebrow mb-2">
           {tc("preview")}
         </p>
         <CardHeaderPreview theme={value} {...preview} />
