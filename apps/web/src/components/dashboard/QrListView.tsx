@@ -6,7 +6,6 @@ import { Link } from "@/i18n/navigation";
 import { entityLabel, qrPartner } from "@birlinq/api";
 import { useHref } from "@birlinq/platform";
 import { useQrList } from "@birlinq/core";
-import type { QrCode } from "@birlinq/api";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";

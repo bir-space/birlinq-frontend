@@ -38,7 +38,6 @@ type Filter = "all" | "new";
 function InteractionsList() {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
-  const locale = useLocale();
   const href = useHref();
 
   const [filter, setFilter] = useState<Filter>("all");

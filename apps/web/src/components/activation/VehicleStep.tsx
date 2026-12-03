@@ -103,7 +103,7 @@ export function VehicleStep({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [api]);
 
   if (available === null) return <PageSpinner />;
 

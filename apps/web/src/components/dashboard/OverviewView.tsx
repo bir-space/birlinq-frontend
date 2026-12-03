@@ -4,7 +4,6 @@ import { type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useHref } from "@birlinq/platform";
-import type { Interaction } from "@birlinq/api";
 import { useAuth, useOverview } from "@birlinq/core";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";

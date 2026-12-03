@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { entityLabel, qrPartner } from "@birlinq/api";
@@ -142,7 +142,7 @@ function QrDetail({ id }: { id: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id, attempt]);
+  }, [api, id, attempt]);
 
   const updateForm = (patch: Partial<VehicleForm>) => {
     setForm((cur) => (cur ? { ...cur, ...patch } : cur));

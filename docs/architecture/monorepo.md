@@ -74,9 +74,10 @@ boot instead of reaching for them. `apps/mobile` calls the same function with
 `EXPO_PUBLIC_API_URL` and a Keychain-backed store, and nothing inside the package changed.
 The Platform contract below applies the same inversion to the rest of the environment.
 
-The table promotes an informal convention into an enforceable boundary; consider a
-per-package ESLint `no-restricted-imports` rule once ESLint is set up in this repo at all —
-`next lint` is currently unconfigured, so nothing enforces this yet.
+The table promotes an informal convention into an enforceable boundary, and it is
+enforced: `packages/boundaries.test.ts` (FE-019) fails `npm test` when `api`, `core`,
+`i18n` or `platform` import from Next, next-intl, react-dom, React Native or Expo, or read
+`process.env`, `window`, `document`, `navigator` or browser storage.
 
 `packages/tokens` serves two Tailwind majors from one file. The web is on v4, where the theme
 is CSS, so it imports `theme.css` directly. NativeWind 4 is Tailwind v3, where the theme is a
