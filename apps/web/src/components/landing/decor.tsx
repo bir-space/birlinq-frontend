@@ -15,6 +15,13 @@ const VERTICAL_HEX: Record<Vertical, string> = {
   biz: "#22c55e",
 };
 
+/** Pill text on the /15 tint: the contrast step where the base fails AA. */
+const VERTICAL_TEXT: Record<Vertical, string> = {
+  move: "var(--color-move-text)",
+  id: "var(--color-id-text)",
+  biz: "var(--color-biz)",
+};
+
 const QR_SIZE = 21;
 
 function inFinder(r: number, c: number): boolean {
@@ -128,7 +135,10 @@ export function PhoneMockup({
             {label && (
               <span
                 className="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                style={{ backgroundColor: `${hex}26`, color: hex }}
+                style={{
+                  backgroundColor: `${hex}26`,
+                  color: vertical ? VERTICAL_TEXT[vertical] : "var(--color-move-text)",
+                }}
               >
                 {label}
               </span>

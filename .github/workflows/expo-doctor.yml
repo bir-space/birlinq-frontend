@@ -1,0 +1,31 @@
+# FE-020. Expo SDK drift check. Not a pull-request gate: it compares the
+# installed expo-* packages with Expo's live patch list for the SDK, so it goes
+# red whenever Expo ships a patch, with no change in this repository. A red run
+# means: `npx expo install --check` in apps/mobile, keep the root React / React
+# Native pins in step (FE-006), open a PR.
+name: Expo doctor
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx --yes expo-doctor@1.21.9
+        working-directory: apps/mobile

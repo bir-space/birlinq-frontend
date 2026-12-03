@@ -10,7 +10,7 @@ import { detailsToFieldErrors } from "@/components/auth/helpers";
 import { useApi } from "@birlinq/platform";
 import { ApiRequestError, isValidationError } from "@birlinq/api";
 import { LIMITS } from "@birlinq/api";
-import { normalizePlate } from "@/lib/plate";
+import { formatPlate, isKzPlate, normalizePlate } from "@/lib/plate";
 import type { Entity } from "@birlinq/api";
 
 const COLOR_KEYS = [
@@ -200,7 +200,7 @@ export function VehicleStep({
                       {v && (
                         <p className="mt-0.5 text-[13px] text-muted">
                           {v.make} {v.model} · {v.color}
-                          {v.license_plate ? ` · ${v.license_plate}` : ""}
+                          {v.license_plate ? ` · ${formatPlate(v.license_plate)}` : ""}
                         </p>
                       )}
                     </div>
@@ -333,6 +333,7 @@ export function VehicleStep({
                 onChange={(e) => setPlate(normalizePlate(e.target.value))}
                 autoCapitalize="characters"
                 error={errors.plate}
+                hint={plate && !isKzPlate(plate) ? t("plateFormatHint") : undefined}
                 autoComplete="off"
                 maxLength={LIMITS.licensePlate}
               />

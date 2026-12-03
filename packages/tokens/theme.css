@@ -62,6 +62,13 @@
   --color-move: var(--color-brand-blue);
   --color-id: var(--color-brand-violet);
   --color-biz: #22c55e;
+  /* The vertical colours as TEXT on dark, e.g. a Move/ID pill on its own
+     /15 tint, where the base is 3.1:1 (move) and 3.8:1 (id). move-text is
+     the accent-text step of the same blue; id-text is one step lighter in the
+     violet: 5.0:1 or better on every tint over ink, ink-soft and card. biz
+     passes as is. Light surfaces reset both to the base, like accent-text. */
+  --color-move-text: #6b93ee;
+  --color-id-text: #a78bfa;
 
   /* Partner co-branding (Geely dealership cards).
      Geely's 2023 identity: a flat six-panel shield on a "borderless blue"

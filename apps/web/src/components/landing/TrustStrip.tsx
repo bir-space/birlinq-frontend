@@ -23,7 +23,7 @@ export function TrustStrip() {
           {PARTNERS.map((name) => (
             <li
               key={name}
-              className="text-[17px] font-extrabold tracking-wide text-muted-2/80 transition-colors hover:text-muted"
+              className="text-[17px] font-extrabold tracking-wide text-muted-2 transition-colors hover:text-muted"
             >
               {name}
             </li>

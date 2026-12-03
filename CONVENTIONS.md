@@ -42,6 +42,9 @@ Contrast tokens — use these, not the base colour, where the base fails WCAG AA
 - **Accent fill hover** → `hover:bg-accent-hover` (#2754be). Never a hand-picked hex.
 - **Destructive fill** behind white text → `bg-danger-fill` (#dc2626, 4.8:1) with
   `hover:bg-danger-fill-hover`. `danger` stays the text, border and dot colour.
+- **Vertical colour as text** (landing only) → `text-move-text` (#6b93ee) and `text-id-text`
+  (#a78bfa), ≥ 5.0:1 on their own `/15` tint over any dark surface; plain `text-move` /
+  `text-id` are 3.1 / 3.8:1 there. Reset to the base on light surfaces. `biz` passes as is.
 - **Form-control border** on dark → `border-field-border` (#5b6378, 3.1:1 on card).
   `card-border` stays the card stroke; it is too faint to mark a field's edge.
 

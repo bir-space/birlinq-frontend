@@ -10,9 +10,10 @@
     "dev": "npm run dev --workspace @birlinq/web",
     "build": "npm run build --workspace @birlinq/web",
     "start": "npm run start --workspace @birlinq/web",
-    "lint": "npm run lint --workspaces --if-present",
+    "lint": "eslint --max-warnings 0 .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "npm run e2e --workspace @birlinq/web"
   },
   "dependencies": {
     "react": "19.2.3",
@@ -22,6 +23,9 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.25",
     "vitest": "^4.1.12"
   }
 }
