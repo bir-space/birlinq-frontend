@@ -183,6 +183,51 @@ the working reference; this file is the rules.
 - Show what changed before large rewrites; prefer editing existing components over
   duplicating them with a new name.
 
+## Tooling — which plugin, skill or connector for which step
+
+The owner's standard set. Use a tool only if it is installed in the current session; if it is
+missing, do the step by hand and say so — never skip the step silently. Nothing here outranks
+the sections above: when a skill's advice contradicts Stack, Critical Invariants or
+`CONVENTIONS.md`, this file wins and the skill's advice is dropped.
+
+| Step | Use | Repo-specific rule |
+|---|---|---|
+| Understand code before editing | `feature-dev:code-explorer` (or Explore for a plain search) | Start from `docs/architecture/monorepo.md`, not a full-tree scan |
+| New feature or page | `feature-dev:feature-dev` | An architectural choice still needs an approved `FE-NNN` entry **before** implementation; the skill's blueprint does not replace it |
+| React / Next.js performance | `vercel:react-best-practices` | Applies to `apps/web` (App Router). Ignore any rule that needs a new dependency or a state manager |
+| Bug | `engineering:debug`; with a Jam link, read its console and network logs first (Jam connector) | Reproduce against the real backend or the `/mock` tree, say which |
+| Before every commit | `npm run typecheck`, `npm run build`, key-set diff of the three locales | See "Verification gaps" below for what this does not cover |
+| Before a PR | `pr-review-toolkit:review-pr`, always with `silent-failure-hunter` | `publicApi.trackEvent` is fire-and-forget by design — not a finding. A swallowed error in `packages/api/src/client.ts` (refresh-on-401) always is |
+| PR already on GitHub | `code-review:code-review`; PRs and issues through the `github` plugin | Don't also run `engineering:code-review` — one review pass, not three |
+| Security | `claude-security` (scan changes) on anything touching `packages/api/src/client.ts`, `lib/auth/*`, `lib/push.ts`, `public/sw.js`, or the public forms (scenario, lead, abuse) | Invariant 3 (JWT) and invariant 8 (PrivacyFilter) are the threat model; a "simplification" there is a finding |
+| Accessibility | `design:accessibility-review` before shipping a public or auth page | Fix contrast with the contrast tokens in `CONVENTIONS.md`, never a hand-picked hex |
+| Indexing / metadata | `seo-audit:technical-seo-code-audit` when a change touches `generateMetadata`, `robots`, `manifest.ts`, `middleware.ts` or route structure | Public cards (`/p/[alias]`) are `noindex` on purpose — never "fix" that |
+| Design from Figma | Figma connector, as described in "Working Approach" | Quota is low: batch reads |
+| UX copy | `design:ux-copy` | Output lands in `packages/i18n/messages`, all three locales |
+| Release | `engineering:deploy-checklist` on top of the README deploy checklist | README wins on order and env vars (`NEXT_PUBLIC_*` are inlined at build) |
+
+### Do NOT use here
+- `frontend-design` for product UI — it optimises for a distinctive look; this repo has a
+  fixed design system. Tokens and components come from `CONVENTIONS.md` only.
+- `vercel:deploy`, `vercel:env`, `vercel:bootstrap` and the other Vercel platform skills —
+  unless the owner confirms in the session that this app is hosted on Vercel.
+- `laravel-best-practices` and anything else that would edit `../birlinq-backend/`.
+- Postman as a contract source — the contract is `../birlinq-backend/docs/api/openapi.yaml`.
+- `code-modernization:*` — nothing here is legacy.
+
+### Verification gaps (known, not yet decided)
+- **No ESLint.** `apps/web` has a `lint` script (`next lint`) but no ESLint dependency or
+  config, so `npm run lint` is not a check. Don't run it and don't report lint as passed.
+  Adding ESLint is a new dev dependency: ask first, then log an `FE-NNN` entry.
+- **No tests, no CI.** `typecheck` + `build` are the only automated gates. Don't claim
+  behaviour is verified by them. Pure logic in `packages/*` (`auth-normalize.ts`,
+  `field-errors.ts`, `apps/web/src/lib/plate.ts`) is where a first test runner would pay
+  off — same rule: propose, get approval, log the decision.
+- **Indexing of non-public routes is unguarded.** Only `/p/[alias]` sets `robots`. The
+  `/mock/*` tree, the cabinet and the auth pages carry no `noindex` and there is no
+  `robots.ts`. Flag this whenever a task touches routing or metadata; fixing it is its own
+  task.
+
 ## Anti-Patterns I Will Reject
 
 - Hardcoded copy in JSX (must go through `next-intl`)
