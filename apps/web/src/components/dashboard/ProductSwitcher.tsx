@@ -44,7 +44,7 @@ export function ProductSwitcher({
             aria-current={active ? "true" : undefined}
             className={`rounded-full px-3 py-1 text-[12px] font-bold tracking-wide transition-colors ${
               active
-                ? "bg-accent/15 text-accent"
+                ? "bg-accent/15 text-accent-text"
                 : "text-muted hover:bg-card hover:text-white"
             }`}
           >

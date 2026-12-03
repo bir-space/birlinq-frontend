@@ -44,7 +44,7 @@ function ResetPasswordForm() {
   if (done) {
     return (
       <div className="flex flex-col items-center pt-10 text-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-accent/15 text-accent">
+        <span className="flex size-16 items-center justify-center rounded-full bg-accent/15 text-accent-text">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden>
             <path
               d="M5 12.5l4.5 4.5L19 7.5"

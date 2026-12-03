@@ -13,7 +13,7 @@ type Issue = "max" | "tooLong" | "duplicate" | null;
  * frozen and a tag field needs the input bare (no label/hint wrapper).
  */
 const fieldCls =
-  "w-full rounded-(--radius-btn) bg-card border border-card-border px-4 text-[15px] text-white placeholder:text-muted-2 focus:border-accent focus:outline-none transition-colors";
+  "w-full rounded-(--radius-btn) bg-card border border-field-border px-4 text-[15px] text-white placeholder:text-muted-2 focus:border-accent focus:outline-none transition-colors";
 
 /**
  * Chips plus an input: Enter or a comma adds, backspace on an empty input

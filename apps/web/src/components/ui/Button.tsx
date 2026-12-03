@@ -14,11 +14,11 @@ const variants: Record<Variant, string> = {
   // Dark card pill — "Я владелец вещи"
   secondary:
     "bg-card text-white border border-card-border hover:bg-[#16233d]",
-  accent: "bg-accent text-white hover:bg-[#2f68d8]",
+  accent: "bg-accent text-white hover:bg-accent-hover",
   brand: "bg-brand-gradient text-white hover:brightness-110",
   ghost:
     "bg-transparent text-muted hover:text-white border border-transparent hover:border-line",
-  danger: "bg-danger text-white hover:bg-red-600",
+  danger: "bg-danger-fill text-white hover:bg-danger-fill-hover",
 };
 
 const sizes: Record<Size, string> = {

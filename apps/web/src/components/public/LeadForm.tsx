@@ -69,7 +69,7 @@ export function LeadForm({ code }: { code: string }) {
           <IconCheck className="size-3.5" strokeWidth={2.4} />
         </span>
         <div>
-          <p className="text-[14px] font-semibold text-accent">
+          <p className="text-[14px] font-semibold text-accent-text">
             {t("lead.successTitle")}
           </p>
           <p className="mt-0.5 text-[12px] text-muted">

@@ -192,7 +192,7 @@ export function QrSection({ card, entity, feedback, run }: SectionProps) {
             {t("attach.submit")}
           </Button>
           {attached && (
-            <span className="text-[13px] font-medium text-accent">
+            <span className="text-[13px] font-medium text-accent-text">
               {t("attach.success", { code: attached })}
             </span>
           )}

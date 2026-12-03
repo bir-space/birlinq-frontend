@@ -9,7 +9,7 @@ import { useId, type ReactNode, type SelectHTMLAttributes } from "react";
  * step when the field look changes.
  */
 const fieldCls =
-  "w-full rounded-(--radius-btn) bg-card border border-card-border px-4 text-[15px] text-white placeholder:text-muted-2 focus:border-accent focus:outline-none transition-colors";
+  "w-full rounded-(--radius-btn) bg-card border border-field-border px-4 text-[15px] text-white placeholder:text-muted-2 focus:border-accent focus:outline-none transition-colors";
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;

@@ -133,7 +133,7 @@ export function CardQrPage({ alias }: { alias: string }) {
                   {line && (
                     <p className="mt-0.5 truncate text-[13px] text-muted">{line}</p>
                   )}
-                  <p className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-accent">
+                  <p className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-accent-text">
                     {t("qrPage.open")}
                     <IconArrowRight className="size-4" />
                   </p>

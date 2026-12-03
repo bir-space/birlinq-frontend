@@ -143,7 +143,7 @@ function CardEdit({ id }: { id: string }) {
               href={href(`/p/${entity.alias}`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent transition-colors hover:text-white"
+              className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent-text transition-colors hover:text-white"
             >
               <IconExternal />
               {t("edit.open")}

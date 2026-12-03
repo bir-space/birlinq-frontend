@@ -16,7 +16,7 @@ type View = "form" | "notFound" | "already";
 /** Decorative QR tile shown at the top of the entry screen (A1). */
 function QrIllustration() {
   return (
-    <div className="flex size-28 items-center justify-center rounded-(--radius-panel) bg-card text-accent">
+    <div className="flex size-28 items-center justify-center rounded-(--radius-panel) bg-card text-accent-text">
       <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden>
         <rect x="6" y="6" width="16" height="16" rx="3" stroke="currentColor" strokeWidth="3" />
         <rect x="11" y="11" width="6" height="6" fill="currentColor" />

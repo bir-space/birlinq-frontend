@@ -53,7 +53,7 @@ export function Hero() {
               href="#verticals"
               className="group inline-flex items-center gap-3 text-[14px] font-medium text-muted transition-colors hover:text-white"
             >
-              <span className="grid size-14 place-items-center rounded-full border border-line transition-colors group-hover:border-accent group-hover:text-accent">
+              <span className="grid size-14 place-items-center rounded-full border border-line transition-colors group-hover:border-accent group-hover:text-accent-text">
                 <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
                   <path d="M12 16.5 5 9.5l1.4-1.4L12 13.7l5.6-5.6L19 9.5l-7 7Z" />
                 </svg>

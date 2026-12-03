@@ -108,7 +108,7 @@ function RegisterForm() {
   );
   // Legal pages open in a new tab so the half-filled form is not lost.
   const legalLink =
-    "font-medium text-white underline underline-offset-4 hover:text-accent";
+    "font-medium text-white underline underline-offset-4 hover:text-accent-text";
 
   return (
     <>
@@ -239,7 +239,7 @@ function RegisterForm() {
       </p>
 
       <div className="mt-10 flex items-start gap-3 rounded-(--radius-card) border border-card-border bg-card p-4">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-text">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
             <path
               d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"
