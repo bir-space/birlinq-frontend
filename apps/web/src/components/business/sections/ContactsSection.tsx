@@ -13,11 +13,18 @@ import {
   type SectionProps,
 } from "./shared";
 
-type ContactsForm = Record<ContactChannel, string>;
+/**
+ * The channels this section edits: the ways to reach the owner directly.
+ * `linkedin` and `instagram` are contact fields on the wire too, but to the
+ * owner they are social profiles, so the socials section edits them (FE-017).
+ */
+export type DirectChannel = Exclude<ContactChannel, "linkedin" | "instagram">;
+
+type ContactsForm = Record<DirectChannel, string>;
 
 /** Field order, input type and limit of each channel. */
 const FIELDS: readonly {
-  key: ContactChannel;
+  key: DirectChannel;
   type: "tel" | "email" | "url" | "text";
   max: number;
   autoComplete?: string;
@@ -30,19 +37,10 @@ const FIELDS: readonly {
   { key: "whatsapp", type: "tel", max: LIMITS.contactWhatsapp, phone: true },
   { key: "telegram", type: "text", max: LIMITS.contactTelegram },
   { key: "website", type: "url", max: LIMITS.contactWebsite, autoComplete: "url" },
-  { key: "linkedin", type: "url", max: LIMITS.contactLinkedin },
-  { key: "instagram", type: "text", max: LIMITS.contactInstagram },
 ];
 
 /** The channels that have a placeholder-style hint in the messages. */
-const HINTED = new Set<ContactChannel>([
-  "phone",
-  "whatsapp",
-  "telegram",
-  "instagram",
-  "linkedin",
-  "website",
-]);
+const HINTED = new Set<DirectChannel>(["phone", "whatsapp", "telegram", "website"]);
 
 function fromEntity(entity: Entity): ContactsForm {
   const p = entity.contact_profile;
@@ -53,12 +51,10 @@ function fromEntity(entity: Entity): ContactsForm {
     whatsapp: p?.whatsapp ?? "",
     telegram: p?.telegram ?? "",
     website: p?.website ?? "",
-    linkedin: p?.linkedin ?? "",
-    instagram: p?.instagram ?? "",
   };
 }
 
-/** The eight tappable channels of the card. Each shows publicly only with its privacy switch on. */
+/** The six direct channels of the card. Each shows publicly only with its privacy switch on. */
 export function ContactsSection({ card, entity, feedback, run }: SectionProps) {
   const t = useTranslations("cards");
   const writeError = useWriteError();
@@ -70,7 +66,7 @@ export function ContactsSection({ card, entity, feedback, run }: SectionProps) {
     if (!dirty) setForm(fromEntity(entity));
   }, [entity, dirty]);
 
-  const update = (key: ContactChannel, value: string) => {
+  const update = (key: DirectChannel, value: string) => {
     setForm((cur) => ({ ...cur, [key]: value }));
     setDirty(true);
   };
@@ -87,8 +83,6 @@ export function ContactsSection({ card, entity, feedback, run }: SectionProps) {
         whatsapp: orNull(form.whatsapp),
         telegram: orNull(form.telegram.replace(/^@/, "")),
         website: orNull(form.website),
-        linkedin: orNull(form.linkedin),
-        instagram: orNull(form.instagram.replace(/^@/, "")),
       })
     );
     if (ok) setDirty(false);

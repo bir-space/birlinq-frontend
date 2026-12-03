@@ -10,6 +10,8 @@ import type {
   AbuseRequest,
   ApiLocale,
   AuthResponse,
+  CarMake,
+  CarModel,
   ChangePasswordRequest,
   ContactImageKind,
   CreateEntityRequest,
@@ -18,6 +20,7 @@ import type {
   EntityCursorMeta,
   EntityListParams,
   EntityStats,
+  GarageVehicle,
   Interaction,
   LeadAccepted,
   LeadRequest,
@@ -35,10 +38,12 @@ import type {
   QrLookupRequest,
   RegisterRequest,
   ScenarioSubmitRequest,
+  SetGarageServiceRequest,
   SubmissionResult,
   UpdateEntityRequest,
   UpdateProfileRequest,
   UpsertContactRequest,
+  UpsertGarageRequest,
   UpsertVehicleRequest,
   User,
 } from "./types";
@@ -408,6 +413,84 @@ export const entitiesApi = {
       vehicle
     );
     return withProfile;
+  },
+};
+
+// ---------- Garage (backend module D-037, basic service D-050) ----------
+
+/**
+ * The owner's garage: catalogue model, engine, odometer and the basic
+ * service reminder. Owner-only — nothing here reaches the public payload.
+ * Every route answers 404 MODULE_DISABLED when the module is switched off.
+ */
+export const garageApi = {
+  /** GET /garage/catalog/makes → { data }. Small and stable; cache for the session. */
+  async makes(): Promise<CarMake[]> {
+    const { data } = await apiFetch<{ data: CarMake[] }>(
+      "/garage/catalog/makes",
+      { auth: true }
+    );
+    return data;
+  },
+
+  /** GET /garage/catalog/makes/{makeId}/models → { data }. Unknown make is 404. */
+  async models(makeId: string): Promise<CarModel[]> {
+    const { data } = await apiFetch<{ data: CarModel[] }>(
+      `/garage/catalog/makes/${encodeURIComponent(makeId)}/models`,
+      { auth: true }
+    );
+    return data;
+  },
+
+  /** GET /entities/{id}/garage → { garage } — null until a model is chosen. */
+  get(entityId: string): Promise<{ garage: GarageVehicle | null }> {
+    return apiFetch<{ garage: GarageVehicle | null }>(
+      `/entities/${entityId}/garage`,
+      { auth: true }
+    );
+  },
+
+  /**
+   * PUT /entities/{id}/garage → { garage }. Creates or replaces the garage
+   * data; naturally idempotent, so no Idempotency-Key. Choosing a model also
+   * rewrites `make`/`model` on the vehicle profile, so reload the entity
+   * afterwards. 409 GARAGE_NOT_APPLICABLE on anything but a car.
+   */
+  upsert(
+    entityId: string,
+    body: UpsertGarageRequest
+  ): Promise<{ garage: GarageVehicle }> {
+    return apiFetch<{ garage: GarageVehicle }>(`/entities/${entityId}/garage`, {
+      method: "PUT",
+      body,
+      auth: true,
+    });
+  },
+
+  /** PATCH /entities/{id}/garage/mileage → { garage }. 404 GARAGE_NOT_SET_UP before `upsert`. */
+  updateMileage(
+    entityId: string,
+    mileageKm: number
+  ): Promise<{ garage: GarageVehicle }> {
+    return apiFetch<{ garage: GarageVehicle }>(
+      `/entities/${entityId}/garage/mileage`,
+      { method: "PATCH", body: { mileage_km: mileageKm }, auth: true }
+    );
+  },
+
+  /**
+   * PATCH /entities/{id}/garage/service → { garage } (D-050). The next
+   * service comes back computed in `garage.service`. 404 GARAGE_NOT_SET_UP
+   * before `upsert`; a date in the future is 422 `details.last_service_on`.
+   */
+  setService(
+    entityId: string,
+    body: SetGarageServiceRequest
+  ): Promise<{ garage: GarageVehicle }> {
+    return apiFetch<{ garage: GarageVehicle }>(
+      `/entities/${entityId}/garage/service`,
+      { method: "PATCH", body, auth: true }
+    );
   },
 };
 

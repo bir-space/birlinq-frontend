@@ -137,29 +137,35 @@
     }
   },
   "contacts": {
-    "hint": "Each contact is shown only when its privacy switch is on",
+    "hint": "Phones, email, messengers and the website. Each contact is shown only when its privacy switch is on",
     "fields": {
       "phone": "Phone",
       "phone2": "Second phone",
       "email": "Email",
       "whatsapp": "WhatsApp",
       "telegram": "Telegram",
-      "website": "Website",
-      "linkedin": "LinkedIn",
-      "instagram": "Instagram"
+      "website": "Website"
     },
     "hints": {
       "phone": "+7 700 000 00 00",
       "whatsapp": "Number in international format",
       "telegram": "Username without @",
-      "instagram": "Username without @",
-      "linkedin": "Profile link",
       "website": "https://…"
     },
     "save": "Save"
   },
   "socials": {
-    "hint": "Up to {n} links — one per platform",
+    "hint": "Your social profiles. Each is shown only when its privacy switch is on",
+    "fields": {
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn"
+    },
+    "hints": {
+      "instagram": "Username without @",
+      "linkedin": "Profile link"
+    },
+    "more": "Other platforms — up to {n} links, one per platform",
+    "rowsHint": "One link per platform, https://…",
     "add": "Add a link",
     "remove": "Remove",
     "platform": "Platform",

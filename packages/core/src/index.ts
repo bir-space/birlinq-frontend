@@ -25,6 +25,14 @@ export type {
 export { useQrList } from "./owner/use-qr-list";
 export type { UseQrList, QrListActionError } from "./owner/use-qr-list";
 
+export { useGarage } from "./owner/use-garage";
+export type {
+  UseGarage,
+  GarageActionError,
+  GarageBusy,
+  GarageLoadError,
+} from "./owner/use-garage";
+
 export {
   CARD_PRIVACY_KEYS,
   CARD_PRIVACY_GROUPS,

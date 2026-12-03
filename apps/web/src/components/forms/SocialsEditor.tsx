@@ -150,7 +150,7 @@ export function SocialsEditor({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[12px] text-muted-2">
-          {full ? t("errors.max", { n: LIMITS.socialsMax }) : t("hint", { n: LIMITS.socialsMax })}
+          {full ? t("errors.max", { n: LIMITS.socialsMax }) : t("rowsHint")}
         </p>
         <Button
           type="button"

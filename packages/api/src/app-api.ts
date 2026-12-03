@@ -1,6 +1,7 @@
 import {
   authApi,
   entitiesApi,
+  garageApi,
   ownerApi,
   publicApi,
   pushApi,
@@ -21,6 +22,7 @@ export interface AppApi {
   public: typeof publicApi;
   owner: typeof ownerApi;
   push: typeof pushApi;
+  garage: typeof garageApi;
 }
 
 export const realApi: AppApi = {
@@ -30,4 +32,5 @@ export const realApi: AppApi = {
   public: publicApi,
   owner: ownerApi,
   push: pushApi,
+  garage: garageApi,
 };
