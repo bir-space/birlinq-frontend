@@ -369,6 +369,90 @@ export type UpsertContactRequest = Partial<
 /** Path segment of POST /entities/{id}/contact/{kind}. */
 export type ContactImageKind = "photo" | "cover";
 
+// ---------- Garage (backend module, D-037 / D-050) ----------
+
+/** App\Modules\Garage\Enums\EngineType. */
+export type EngineType =
+  | "petrol"
+  | "diesel"
+  | "electric"
+  | "gas"
+  | "hybrid"
+  | "plug_in_hybrid";
+
+/** Picker order of the engine types. */
+export const ENGINE_TYPES = [
+  "petrol",
+  "diesel",
+  "hybrid",
+  "plug_in_hybrid",
+  "electric",
+  "gas",
+] as const satisfies readonly EngineType[];
+
+/** GET /garage/catalog/makes — small and stable, safe to cache for a day. */
+export interface CarMake {
+  id: string;
+  name: string;
+  name_ru: string | null;
+  logo_url: string | null;
+}
+
+/** GET /garage/catalog/makes/{makeId}/models. */
+export interface CarModel {
+  id: string;
+  car_make_id: string;
+  name: string;
+  name_ru: string | null;
+}
+
+/**
+ * The basic service reminder (D-050): computed by the server from the last
+ * service and the current odometer against a fixed interval (10 000 km or
+ * 12 months by default). Every part whose inputs are missing is null;
+ * `is_due` is false while nothing is known. `km_to_service` goes negative
+ * once the odometer has passed the due point.
+ */
+export interface GarageService {
+  /** Y-m-d. */
+  last_service_on: string | null;
+  last_service_mileage_km: number | null;
+  /** Y-m-d. */
+  next_service_on: string | null;
+  next_service_mileage_km: number | null;
+  /** Negative when overdue. */
+  km_to_service: number | null;
+  is_due: boolean;
+}
+
+/**
+ * GET /entities/{id}/garage → `{ garage }`, null until the owner has chosen
+ * a catalogue model. Nothing here is ever part of the public payload (D-037).
+ */
+export interface GarageVehicle {
+  car_make: CarMake;
+  car_model: CarModel;
+  engine_type: EngineType;
+  mileage_km: number | null;
+  /** ISO timestamp of the last odometer entry. */
+  mileage_updated_at: string | null;
+  service: GarageService;
+}
+
+/** PUT /entities/{id}/garage — the make follows from the model. */
+export interface UpsertGarageRequest {
+  car_model_id: string;
+  engine_type: EngineType;
+  mileage_km?: number | null;
+}
+
+/** PATCH /entities/{id}/garage/service — `last_service_on` is today or earlier. */
+export interface SetGarageServiceRequest {
+  /** Y-m-d. */
+  last_service_on: string;
+  last_service_mileage_km?: number | null;
+}
+
 // ---------- Entity stats ----------
 
 /** One bucket of `EntityStats.daily`, in the backend's stats timezone (Asia/Almaty by default). */

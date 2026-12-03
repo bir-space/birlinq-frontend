@@ -9,10 +9,13 @@
  * a shape the API never returns.
  */
 import type {
+  CarMake,
+  CarModel,
   ContactProfile,
   DailyStat,
   Entity,
   EntityStats,
+  GarageVehicle,
   Interaction,
   OwnerDashboard,
   PrivacySettings,
@@ -523,3 +526,53 @@ function demoStats(): EntityStats {
 
 /** `GET /entities/entity-3/stats` — thirty days of the demo card. */
 export const MOCK_CARD_STATS: EntityStats = demoStats();
+
+// ---------- Garage (backend module D-037, basic service D-050) ----------
+
+/** A slice of the catalogue: enough makes to scroll, models for the two fixture cars. */
+export const MOCK_CAR_MAKES: CarMake[] = [
+  { id: "make-chevrolet", name: "Chevrolet", name_ru: "Шевроле", logo_url: null },
+  { id: "make-geely", name: "Geely", name_ru: "Джили", logo_url: null },
+  { id: "make-hyundai", name: "Hyundai", name_ru: "Хёндай", logo_url: null },
+  { id: "make-kia", name: "Kia", name_ru: "Киа", logo_url: null },
+  { id: "make-lada", name: "Lada", name_ru: "Лада", logo_url: null },
+  { id: "make-toyota", name: "Toyota", name_ru: "Тойота", logo_url: null },
+];
+
+export const MOCK_CAR_MODELS: CarModel[] = [
+  { id: "model-cobalt", car_make_id: "make-chevrolet", name: "Cobalt", name_ru: "Кобальт" },
+  { id: "model-atlas", car_make_id: "make-geely", name: "Atlas", name_ru: "Атлас" },
+  { id: "model-coolray", car_make_id: "make-geely", name: "Coolray", name_ru: "Кулрей" },
+  { id: "model-monjaro", car_make_id: "make-geely", name: "Monjaro", name_ru: "Монжаро" },
+  { id: "model-accent", car_make_id: "make-hyundai", name: "Accent", name_ru: "Акцент" },
+  { id: "model-tucson", car_make_id: "make-hyundai", name: "Tucson", name_ru: "Туссан" },
+  { id: "model-rio", car_make_id: "make-kia", name: "Rio", name_ru: "Рио" },
+  { id: "model-sportage", car_make_id: "make-kia", name: "Sportage", name_ru: "Спортейдж" },
+  { id: "model-granta", car_make_id: "make-lada", name: "Granta", name_ru: "Гранта" },
+  { id: "model-camry", car_make_id: "make-toyota", name: "Camry", name_ru: "Камри" },
+  { id: "model-corolla", car_make_id: "make-toyota", name: "Corolla", name_ru: "Королла" },
+  { id: "model-rav4", car_make_id: "make-toyota", name: "RAV4", name_ru: "РАВ4" },
+];
+
+/**
+ * `GET /entities/{id}/garage` per fixture car. The Camry has a service on
+ * record and is 1 500 km from the next one; the Geely has no garage yet, so
+ * its page shows the setup form.
+ */
+export const MOCK_GARAGES: Record<string, GarageVehicle> = {
+  "entity-1": {
+    car_make: MOCK_CAR_MAKES[5],
+    car_model: MOCK_CAR_MODELS[9],
+    engine_type: "petrol",
+    mileage_km: 58_500,
+    mileage_updated_at: "2026-11-28T09:15:00Z",
+    service: {
+      last_service_on: "2026-04-12",
+      last_service_mileage_km: 50_000,
+      next_service_on: "2027-04-12",
+      next_service_mileage_km: 60_000,
+      km_to_service: 1_500,
+      is_due: false,
+    },
+  },
+};

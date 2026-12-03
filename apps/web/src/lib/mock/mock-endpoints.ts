@@ -32,6 +32,8 @@ import type {
   EntityCursorMeta,
   EntityListParams,
   EntityStats,
+  GarageService,
+  GarageVehicle,
   Interaction,
   LeadAccepted,
   LeadRequest,
@@ -51,10 +53,12 @@ import type {
   QrLookupRequest,
   RegisterRequest,
   ScenarioSubmitRequest,
+  SetGarageServiceRequest,
   SubmissionResult,
   UpdateEntityRequest,
   UpdateProfileRequest,
   UpsertContactRequest,
+  UpsertGarageRequest,
   UpsertVehicleRequest,
   User,
 } from "@birlinq/api";
@@ -63,7 +67,10 @@ import {
   EMPTY_CONTACT_PROFILE,
   MOCK_CARD_SCENARIOS,
   MOCK_CARD_STATS,
+  MOCK_CAR_MAKES,
+  MOCK_CAR_MODELS,
   MOCK_DASHBOARD,
+  MOCK_GARAGES,
   MOCK_ENTITIES,
   MOCK_INTERACTIONS,
   MOCK_PUBLIC_PAYLOAD,
@@ -93,6 +100,12 @@ let entities: Entity[] = MOCK_ENTITIES.map((e) => ({
   contact_profile: e.contact_profile ? { ...e.contact_profile } : null,
 }));
 let qrCodes: QrCode[] = MOCK_QR_CODES.map((q) => ({ ...q }));
+const garages = new Map<string, GarageVehicle>(
+  Object.entries(MOCK_GARAGES).map(([id, g]) => [
+    id,
+    { ...g, service: { ...g.service } },
+  ])
+);
 let interactions: Interaction[] = MOCK_INTERACTIONS.map((i) => ({ ...i }));
 
 /** Long enough to satisfy the real token guard, in case it ever gets wired up. */
@@ -885,6 +898,164 @@ const mockPushApi: AppApi["push"] = {
   unsubscribe: async () => {},
 };
 
+// ---------- Garage ----------
+
+/** The backend's `modules.garage.service` defaults (D-050). */
+const SERVICE_INTERVAL_KM = 10_000;
+const SERVICE_INTERVAL_MONTHS = 12;
+
+function ymd(date: Date): string {
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${m}-${d}`;
+}
+
+/** `App\Modules\Garage\Maintenance\ServiceSchedule`, the pure part of D-050. */
+function computeService(
+  lastOn: string | null,
+  lastKm: number | null,
+  mileageKm: number | null
+): GarageService {
+  let nextOn: string | null = null;
+  if (lastOn) {
+    const d = new Date(`${lastOn}T00:00:00`);
+    d.setMonth(d.getMonth() + SERVICE_INTERVAL_MONTHS);
+    nextOn = ymd(d);
+  }
+  const nextKm = lastKm !== null ? lastKm + SERVICE_INTERVAL_KM : null;
+  const kmTo = nextKm !== null && mileageKm !== null ? nextKm - mileageKm : null;
+  const dueByDate = nextOn !== null && ymd(new Date()) >= nextOn;
+  const dueByKm = kmTo !== null && kmTo <= 0;
+  return {
+    last_service_on: lastOn,
+    last_service_mileage_km: lastKm,
+    next_service_on: nextOn,
+    next_service_mileage_km: nextKm,
+    km_to_service: kmTo,
+    is_due: dueByDate || dueByKm,
+  };
+}
+
+function findGarage(entityId: string): GarageVehicle {
+  findEntity(entityId);
+  const garage = garages.get(entityId);
+  if (!garage) {
+    throw new ApiRequestError(404, {
+      code: ErrorCode.GarageNotSetUp,
+      message: "Garage data has not been set up for this entity",
+    });
+  }
+  return garage;
+}
+
+const mockGarageApi: AppApi["garage"] = {
+  async makes() {
+    return delay(MOCK_CAR_MAKES.map((m) => ({ ...m })));
+  },
+
+  async models(makeId: string) {
+    if (!MOCK_CAR_MAKES.some((m) => m.id === makeId)) {
+      throw new ApiRequestError(404, {
+        code: ErrorCode.NotFound,
+        message: "Make not found",
+      });
+    }
+    return delay(
+      MOCK_CAR_MODELS.filter((m) => m.car_make_id === makeId).map((m) => ({
+        ...m,
+      }))
+    );
+  },
+
+  async get(entityId: string) {
+    findEntity(entityId);
+    return delay({ garage: garages.get(entityId) ?? null });
+  },
+
+  async upsert(entityId: string, body: UpsertGarageRequest) {
+    const entity = findEntity(entityId);
+    if (entity.type !== "car") {
+      throw conflict(ErrorCode.GarageNotApplicable, "Only a car has a garage");
+    }
+    const model = MOCK_CAR_MODELS.find((m) => m.id === body.car_model_id);
+    const make = model && MOCK_CAR_MAKES.find((m) => m.id === model.car_make_id);
+    if (!model || !make) {
+      throw validation({ car_model_id: "The selected model is invalid." });
+    }
+    const previous = garages.get(entityId);
+    const mileage =
+      body.mileage_km === undefined ? (previous?.mileage_km ?? null) : body.mileage_km;
+    const garage: GarageVehicle = {
+      car_make: { ...make },
+      car_model: { ...model },
+      engine_type: body.engine_type,
+      mileage_km: mileage,
+      mileage_updated_at:
+        body.mileage_km === undefined
+          ? (previous?.mileage_updated_at ?? null)
+          : new Date().toISOString(),
+      service: computeService(
+        previous?.service.last_service_on ?? null,
+        previous?.service.last_service_mileage_km ?? null,
+        mileage
+      ),
+    };
+    garages.set(entityId, garage);
+    // The real backend writes the catalogue names into the vehicle profile
+    // too, so the card and the garage never disagree (D-037).
+    replaceEntity(entityId, (e) => ({
+      ...e,
+      vehicle_profile: e.vehicle_profile
+        ? { ...e.vehicle_profile, make: make.name, model: model.name }
+        : {
+            make: make.name,
+            model: model.name,
+            color: "",
+            year: null,
+            license_plate: null,
+            photo_url: null,
+          },
+    }));
+    return delay({ garage });
+  },
+
+  async updateMileage(entityId: string, mileageKm: number) {
+    const current = findGarage(entityId);
+    if (!Number.isInteger(mileageKm) || mileageKm < 0 || mileageKm > 9_999_999) {
+      throw validation({ mileage_km: "The mileage must be between 0 and 9999999." });
+    }
+    const garage: GarageVehicle = {
+      ...current,
+      mileage_km: mileageKm,
+      mileage_updated_at: new Date().toISOString(),
+      service: computeService(
+        current.service.last_service_on,
+        current.service.last_service_mileage_km,
+        mileageKm
+      ),
+    };
+    garages.set(entityId, garage);
+    return delay({ garage });
+  },
+
+  async setService(entityId: string, body: SetGarageServiceRequest) {
+    const current = findGarage(entityId);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.last_service_on) || body.last_service_on > ymd(new Date())) {
+      throw validation({ last_service_on: "The date must be today or earlier." });
+    }
+    const lastKm = body.last_service_mileage_km ?? null;
+    if (lastKm !== null && (!Number.isInteger(lastKm) || lastKm < 0)) {
+      throw validation({ last_service_mileage_km: "The mileage must be a whole number." });
+    }
+    const garage: GarageVehicle = {
+      ...current,
+      service: computeService(body.last_service_on, lastKm, current.mileage_km),
+    };
+    garages.set(entityId, garage);
+    return delay({ garage });
+  },
+};
+
 /**
  * The mock tree's `AppApi` value. Shape-checked against the real one by the
  * `AppApi` annotation — if an endpoint's signature changes in
@@ -898,4 +1069,5 @@ export const mockApi: AppApi = {
   public: mockPublicApi,
   owner: mockOwnerApi,
   push: mockPushApi,
+  garage: mockGarageApi,
 };

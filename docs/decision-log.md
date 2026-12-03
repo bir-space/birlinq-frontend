@@ -757,6 +757,62 @@ channels, privacy rules — belongs to the backend log. Reference it from here, 
 
 ---
 
+## FE-017 — Garage lives on the sticker page; social profiles are edited together
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Owner:** Frontend lead
+- **Context:** The backend shipped the Garage module (D-037) and the basic service
+  reminder (D-050): a car entity gets a catalogue model, engine type and odometer, and
+  `GET /entities/{id}/garage` returns a computed `service` block — last and next service,
+  kilometres left, `is_due`. The web cabinet had no garage UI at all. Separately, the card
+  editor split the owner's channels oddly: Instagram and LinkedIn sat in "Contacts" next
+  to phone and email, while "Socials" held only the networks without a dedicated field.
+- **Decision:**
+  - **The garage is a section of the sticker page** (`/dashboard/qr/[id]`), below the
+    vehicle card, not a route of its own. A car has one sticker page already; the garage
+    is more of the same car. The section hides itself when the backend answers
+    `MODULE_DISABLED`, shows the setup form (make → model → engine → mileage) until a
+    model is chosen, and after that the summary, the service reminder and the two small
+    forms (odometer, last service).
+  - **The reminder is read, never derived.** `useGarage` (`packages/core`) swaps in the
+    `garage` every write returns; the view chooses wording from `is_due` and
+    `km_to_service` (ok / due / overdue / unknown) and nothing else. The interval is the
+    backend's config; the UI states the default rule in copy and does not compute from it.
+  - **The catalogue is loaded on demand**, once per hook for makes and cached per make for
+    models — a visit that only reads the summary never fetches it.
+  - **Instagram and LinkedIn move to the "Socials" section** of the card editor. The wire
+    contract is untouched — they stay dedicated `contact_profile` fields with their own
+    privacy switches — only the grouping changes: "Contacts" is the ways to reach the owner
+    directly (phones, email, WhatsApp, Telegram, website); "Socials" is every profile
+    (Instagram, LinkedIn, then the platform + URL rows). One `PUT …/contact` writes the
+    three together; omitted fields are kept by the backend (`sometimes`).
+  - **The public card is unchanged**: Instagram and LinkedIn remain contact tiles there,
+    in the backend's channel order. Regrouping them into pills would alter the card every
+    visitor sees and belongs to a design pass, not to this editor change.
+- **Rationale:** The owner thinks in "how to reach me" versus "where to find me"; the old
+  split followed the database. Keeping the contract as is costs nothing and keeps the
+  privacy switches, stats channels and vCard untouched. Putting the garage on the sticker
+  page avoids a third product tab for a feature the Move product owner reaches through the
+  car anyway.
+- **Alternatives considered:** A `/dashboard/garage` route (another tab for one car's
+  data; the sticker page already is the car). Computing the next service client-side from
+  the two fields (duplicates D-050's rule, drifts the moment the backend changes the
+  interval). Moving the public tiles too (a visible change to every published card).
+- **Consequences:**
+  - `@birlinq/api` gains the garage types, `garageApi` and three error codes
+    (`MODULE_DISABLED`, `GARAGE_NOT_APPLICABLE`, `GARAGE_NOT_SET_UP`); `AppApi` gains a
+    `garage` slot, which the `/mock` tree implements with a small catalogue and the D-050
+    computation played by the mock server.
+  - `@birlinq/core` gains `useGarage`. `dashboard.json` gains the `garage` namespace in all
+    three locales; `cards.json` moves the two field labels from `contacts` to `socials`.
+  - Choosing a model rewrites `make`/`model` on the vehicle profile (D-037), so the sticker
+    page re-reads the entity afterwards and refreshes those two inputs only.
+  - Telegram notifications and the owner's quick replies (D-048, D-049/D-051) are not part
+    of this change.
+
+---
+
 ## Decisions yet to be made
 
 | ID | Question | Owner | Target |

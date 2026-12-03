@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { PageSpinner } from "@/components/ui/Spinner";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { GarageSection } from "@/components/dashboard/GarageSection";
 import {
   BackLink,
   ErrorCard,
@@ -197,6 +198,30 @@ function QrDetail({ id }: { id: string }) {
       setPrivacyError(t("detail.privacyError"));
     } finally {
       setPrivacyBusy(null);
+    }
+  };
+
+  /**
+   * Choosing a catalogue model rewrites `make`/`model` on the vehicle
+   * profile (D-037): re-read the entity and refresh those two fields only,
+   * so an edit in progress elsewhere on the form is kept.
+   */
+  const refreshVehicleNames = async () => {
+    if (!entity) return;
+    try {
+      const { entity: updated } = await api.entities.get(entity.id);
+      setEntity(updated);
+      setForm((cur) =>
+        cur
+          ? {
+              ...cur,
+              make: updated.vehicle_profile?.make ?? cur.make,
+              model: updated.vehicle_profile?.model ?? cur.model,
+            }
+          : cur
+      );
+    } catch {
+      // The garage itself saved; the names catch up on the next load.
     }
   };
 
@@ -422,6 +447,11 @@ function QrDetail({ id }: { id: string }) {
             </form>
           </Card>
         </section>
+      )}
+
+      {/* Garage and the service reminder — a car's only, owner-only data */}
+      {entity && !isCard && (
+        <GarageSection entityId={entity.id} onModelChanged={refreshVehicleNames} />
       )}
 
       {/* Privacy — the car's switches; a card's live on its own page */}

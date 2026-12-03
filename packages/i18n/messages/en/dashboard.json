@@ -147,6 +147,84 @@
     "partnerNote": "Issued through {partner}. The public page carries the partner's branding.",
     "partnerBadge": "{partner} card"
   },
+  "garage": {
+    "section": "Garage and service",
+    "hint": "Garage data is visible to you only — it never appears on the public page",
+    "loadError": "Could not load the garage",
+    "setup": {
+      "title": "Pick the model from the catalogue",
+      "hint": "Make and model from the catalogue, engine type and current mileage — the service reminder appears after that",
+      "make": "Make",
+      "model": "Model",
+      "makePlaceholder": "Choose a make",
+      "modelPlaceholder": "Choose a model",
+      "modelFirst": "Choose a make first",
+      "engine": "Engine type",
+      "mileage": "Current mileage, km",
+      "mileageHint": "Optional — you can add it later",
+      "catalogError": "Could not load the catalogue",
+      "retry": "Retry",
+      "save": "Save",
+      "change": "Change model",
+      "cancel": "Cancel",
+      "modelRequired": "Choose a model"
+    },
+    "engine": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "plug_in_hybrid": "Plug-in hybrid",
+      "electric": "Electric",
+      "gas": "LPG / CNG"
+    },
+    "summary": {
+      "model": "Model",
+      "engine": "Engine",
+      "mileage": "Mileage",
+      "km": "{n} km",
+      "updated": "updated {when}",
+      "noMileage": "not set"
+    },
+    "mileage": {
+      "title": "Update mileage",
+      "field": "Mileage, km",
+      "save": "Update",
+      "required": "Enter the mileage"
+    },
+    "service": {
+      "title": "Service",
+      "status": {
+        "unknown": "No record of the last service",
+        "ok": "{n} km to service",
+        "okDate": "Next service {date}",
+        "due": "Service is due",
+        "overdue": "Service overdue by {n} km"
+      },
+      "last": "Last service",
+      "next": "Next service",
+      "atKm": "at {n} km",
+      "orAtKm": "or at {n} km",
+      "none": "—",
+      "rule": "Due by the rule “every 10,000 km or 12 months, whichever comes first”",
+      "form": {
+        "title": "Record the last service",
+        "date": "Date of the last service",
+        "mileage": "Mileage at that service, km",
+        "mileageHint": "Optional — without it the reminder is by date only",
+        "save": "Save",
+        "dateRequired": "Enter the date",
+        "dateFuture": "The date cannot be in the future"
+      }
+    },
+    "saved": "Saved",
+    "errors": {
+      "save": "Could not save. Please try again.",
+      "validation": "Check the fields",
+      "notSetUp": "Choose a model from the catalogue first",
+      "notApplicable": "Only a car has a garage",
+      "rateLimited": "Too many requests. Wait a minute."
+    }
+  },
   "notifications": {
     "title": "Notifications",
     "subtitle": "They arrive the moment someone scans your QR",

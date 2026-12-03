@@ -81,6 +81,8 @@ npm start -w apps/mobile     # Expo dev server, дальше a / i для уст
 | Кабинет: обзор | `/dashboard` | `GET /owner/dashboard` |
 | Кабинет: сообщения | `/dashboard/interactions` | `GET /owner/interactions`, `POST .../resolve` |
 | Кабинет: мои QR (pause/resume) | `/dashboard/qr`, `/dashboard/qr/[id]` | `GET /qr`, `POST /qr/{id}/pause|resume` |
+| Гараж авто: модель из каталога, двигатель, пробег | `/dashboard/qr/[id]` | `GET /garage/catalog/makes`, `GET …/makes/{id}/models`, `GET|PUT /entities/{id}/garage`, `PATCH …/garage/mileage` |
+| Базовое ТО: дата и пробег последнего ТО, когда следующее (считает бэкенд, D-050) | `/dashboard/qr/[id]` | `PATCH /entities/{id}/garage/service` |
 | Web push: подписка | карточка в `/dashboard` | `POST /push/subscribe`, `DELETE /push/unsubscribe` |
 | Инструкция «как включить уведомления» для iOS / Android | `/guide#push` | статика |
 | Переключатель Move ⇄ Business и пилюля профиля в полосе табов | шапка кабинета | — |
@@ -92,7 +94,7 @@ npm start -w apps/mobile     # Expo dev server, дальше a / i для уст
 | Кабинет Business: обзор за 30 дней по всем визиткам | `/dashboard/business` | `GET /entities?type=personal`, `GET /entities/{id}/stats` |
 | Кабинет Business: список визиток, скрыть / показать (визитки не удаляются) | `/dashboard/cards` | `GET /entities?type=personal`, `PATCH /entities/{id}` (`status`) |
 | Создание визитки (вложенные `contact` и `privacy_settings`, пресет приватности) | `/dashboard/cards/new` | `POST /entities` (`Idempotency-Key`) |
-| Редактор визитки: профиль, контакты, соцсети, теги, дата рождения, тема | `/dashboard/cards/[id]` | `GET /entities/{id}`, `PUT /entities/{id}/contact` |
+| Редактор визитки: профиль, контакты (телефоны, почта, мессенджеры, сайт), соцсети (Instagram, LinkedIn и до восьми площадок), теги, дата рождения, тема | `/dashboard/cards/[id]` | `GET /entities/{id}`, `PUT /entities/{id}/contact` |
 | Редактор: фото и обложка (downscale до 2048 px в браузере) | `/dashboard/cards/[id]` | `POST /entities/{id}/contact/photo`, `…/contact/cover`; очистка — `PUT …/contact` с `null` |
 | Редактор: приватность (17 переключателей, пресеты) | `/dashboard/cards/[id]` | `PATCH /entities/{id}/privacy` |
 | Редактор: постоянный адрес `/p/{alias}` (только чтение — скопировать, открыть), публикация | `/dashboard/cards/[id]` | `PATCH /entities/{id}` (`status`) |

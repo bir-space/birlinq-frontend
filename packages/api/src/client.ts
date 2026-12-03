@@ -57,6 +57,12 @@ export const ErrorCode = {
   /** 415: a body that is not application/json on a JSON route. */
   UnsupportedMediaType: "UNSUPPORTED_MEDIA_TYPE",
   RateLimited: "RATE_LIMITED",
+  /** 404 on a garage route: the module is switched off on this backend. */
+  ModuleDisabled: "MODULE_DISABLED",
+  /** 409 on PUT /entities/{id}/garage: only a car has a garage. */
+  GarageNotApplicable: "GARAGE_NOT_APPLICABLE",
+  /** 404 on the mileage/service writes: choose a model first (PUT /garage). */
+  GarageNotSetUp: "GARAGE_NOT_SET_UP",
   /**
    * Fallback the backend uses for any HttpException it does not map by hand —
    * notably a 403 from `Gate::authorize` on entity and QR policies.
