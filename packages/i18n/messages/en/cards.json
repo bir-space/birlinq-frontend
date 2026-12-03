@@ -164,8 +164,8 @@
       "instagram": "Username without @",
       "linkedin": "Profile link"
     },
-    "more": "Other platforms — up to {n} links, one per platform",
-    "rowsHint": "One link per platform, https://…",
+    "more": "Other platforms",
+    "rowsHint": "Up to {n} links, one per platform",
     "add": "Add a link",
     "remove": "Remove",
     "platform": "Platform",

@@ -113,7 +113,7 @@ export function SocialsSection({ card, entity, feedback, run }: SectionProps) {
         </div>
         <div className="border-t border-card-border pt-4">
           <p className="mb-3 text-[13px] font-medium text-muted">
-            {t("socials.more", { n: LIMITS.socialsMax })}
+            {t("socials.more")}
           </p>
           <SocialsEditor
             value={form.links}

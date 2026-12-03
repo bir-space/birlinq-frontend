@@ -11,15 +11,13 @@ import {
   type GarageVehicle,
 } from "@birlinq/api";
 import { useGarage, type GarageActionError, type UseGarage } from "@birlinq/core";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Spinner } from "@/components/ui/Spinner";
 import { SectionLabel } from "@/components/dashboard/bits";
-import { formatRelativeTime } from "@/components/dashboard/format";
-import { formatYmd, todayYmd } from "@/components/business/dates";
+import { formatDay, formatYmd, todayYmd } from "@/components/business/dates";
 import {
   SaveRow,
   type SectionFeedback,
@@ -386,7 +384,7 @@ function Summary({
             {vehicle.mileage_updated_at && (
               <span className="ml-2 text-muted-2">
                 {t("garage.summary.updated", {
-                  when: formatRelativeTime(vehicle.mileage_updated_at, t, locale),
+                  when: formatDay(vehicle.mileage_updated_at, locale),
                 })}
               </span>
             )}
@@ -406,9 +404,9 @@ function Summary({
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-card-border py-2.5 text-[13px]">
+    <div className="flex items-start justify-between gap-4 border-b border-card-border py-2.5 text-[13px]">
       <span className="shrink-0 text-muted">{label}</span>
-      <span className="min-w-0 truncate text-right text-white">{children}</span>
+      <span className="min-w-0 text-right text-white">{children}</span>
     </div>
   );
 }
@@ -432,11 +430,16 @@ function serviceState(s: GarageService): ServiceState {
   return "ok";
 }
 
-const STATE_TONE: Record<ServiceState, "accent" | "muted" | "warn" | "danger"> = {
-  unknown: "muted",
-  ok: "accent",
-  due: "warn",
-  overdue: "danger",
+/**
+ * The status is a sentence ("1 500 km to service"), so it is set as toned
+ * text, not as a Badge: badges are uppercase by design and a sentence in
+ * caps is shouting, not status.
+ */
+const STATE_TONE: Record<ServiceState, string> = {
+  unknown: "text-muted",
+  ok: "text-success",
+  due: "text-warn",
+  overdue: "text-danger",
 };
 
 function ServiceBlock({ service }: { service: GarageService }) {
@@ -475,9 +478,9 @@ function ServiceBlock({ service }: { service: GarageService }) {
     <div className="flex flex-col gap-3 rounded-(--radius-card) border border-card-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[14px] font-semibold">{t("title")}</p>
-        <Badge tone={STATE_TONE[state]} className="normal-case tracking-normal">
+        <p className={`text-[13px] font-semibold ${STATE_TONE[state]}`}>
           {statusText}
-        </Badge>
+        </p>
       </div>
       {state !== "unknown" && (
         <div className="flex flex-col">
@@ -489,7 +492,9 @@ function ServiceBlock({ service }: { service: GarageService }) {
           </Row>
         </div>
       )}
-      <p className="text-[12px] text-muted-2">{t("rule")}</p>
+      {state === "unknown" && (
+        <p className="text-[12px] text-muted-2">{t("rule")}</p>
+      )}
     </div>
   );
 }
