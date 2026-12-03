@@ -207,50 +207,65 @@ async function parseBody(res: Response): Promise<unknown> {
 let refreshPromise: Promise<boolean> | null = null;
 
 /** Try to refresh the token pair once; concurrent callers share the promise. */
-async function refreshTokens(): Promise<boolean> {
+function refreshTokens(): Promise<boolean> {
   if (!refreshPromise) {
-    refreshPromise = (async () => {
-      const refreshToken = tokens().getRefreshToken();
-      // getRefreshToken already rejects unusable values, so a null here means
-      // there is nothing to rotate — don't send a doomed request.
-      if (!refreshToken) {
-        tokens().clear();
-        return false;
-      }
-      try {
-        const res = await fetch(`${apiBaseUrl()}/auth/refresh`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({ refresh_token: refreshToken }),
-        });
-        // 4xx means this token will never work again (invalid, expired,
-        // rotated, or theft-revoked) — drop the session instead of looping.
-        if (!res.ok) {
-          tokens().clear();
-          return false;
-        }
-        const auth = normalizeAuthResponse(await parseBody(res));
-        if (!auth) {
-          tokens().clear();
-          return false;
-        }
-        tokens().setSession(auth);
-        return true;
-      } catch {
-        // Network blip — keep the session so the next attempt can retry.
-        return false;
-      } finally {
-        // allow next refresh cycle
-        setTimeout(() => {
-          refreshPromise = null;
-        }, 0);
-      }
-    })();
+    // The slot is released on every outcome, early returns included — a
+    // promise left in place would answer `false` to every later 401 until the
+    // page reloads, signing the owner out each time the access token expires.
+    // Released a tick late so the 401s of one burst share this result.
+    refreshPromise = rotateTokens().finally(() => {
+      setTimeout(() => {
+        refreshPromise = null;
+      }, 0);
+    });
   }
   return refreshPromise;
+}
+
+async function rotateTokens(): Promise<boolean> {
+  const refreshToken = tokens().getRefreshToken();
+  // getRefreshToken already rejects unusable values, so a null here means
+  // there is nothing to rotate — don't send a doomed request.
+  if (!refreshToken) {
+    tokens().clear();
+    return false;
+  }
+
+  let res: Response;
+  let body: unknown;
+  try {
+    res = await fetch(`${apiBaseUrl()}/auth/refresh`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+    body = await parseBody(res);
+  } catch {
+    // Network blip — keep the session so the next attempt can retry.
+    return false;
+  }
+
+  if (res.ok) {
+    const auth = normalizeAuthResponse(body);
+    if (!auth) {
+      tokens().clear();
+      return false;
+    }
+    tokens().setSession(auth);
+    return true;
+  }
+
+  // A 4xx means this token will never work again (invalid, expired, rotated,
+  // or theft-revoked) — drop the session instead of looping. A 5xx or a 429
+  // is the backend or a proxy having a bad moment, not a verdict on the
+  // token: keep it, exactly as for a network failure.
+  if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+    tokens().clear();
+  }
+  return false;
 }
 
 /**
