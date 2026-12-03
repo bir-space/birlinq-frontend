@@ -52,7 +52,7 @@ export function AliasSection({ entity }: SectionProps) {
     <Section id="alias" title={tSections("alias")} hint={t("hint")}>
       {entity.alias ? (
         <div className="rounded-(--radius-btn) border border-card-border bg-ink-soft px-4 py-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-2">
+          <p className="eyebrow">
             {t("current")}
           </p>
           <div className="mt-1 flex flex-wrap items-center justify-between gap-2">

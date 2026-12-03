@@ -45,7 +45,7 @@ export function PrivacyList({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-2">
+        <p className="eyebrow mb-2">
           {t("presets.title")}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -84,7 +84,7 @@ export function PrivacyList({
 
       {GROUPS.map((group) => (
         <div key={group}>
-          <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-muted-2">
+          <p className="eyebrow mb-1">
             {t(`groups.${group}`)}
           </p>
           <ul className="divide-y divide-card-border">

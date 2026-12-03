@@ -303,7 +303,7 @@ function QrDetail({ id }: { id: string }) {
                 {t(`qrStatus.${qr.status}`)}
               </Badge>
               {partner && (
-                <Badge tone="accent" className="normal-case tracking-normal">
+                <Badge tone="accent">
                   {t("detail.partnerBadge", { partner: PARTNERS[partner].name })}
                 </Badge>
               )}

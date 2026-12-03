@@ -131,7 +131,7 @@ function InteractionsList() {
                     {group !== prevGroup && (
                       <li
                         aria-hidden
-                        className={`text-[11px] font-bold uppercase tracking-wider text-muted-2 ${
+                        className={`eyebrow ${
                           idx > 0 ? "mt-3" : ""
                         }`}
                       >

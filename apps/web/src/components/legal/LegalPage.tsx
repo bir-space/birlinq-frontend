@@ -120,7 +120,7 @@ export async function LegalPage({
           aria-label={t("allDocs")}
           className="mt-12 border-t border-line/40 pt-6"
         >
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-2">
+          <p className="eyebrow">
             {t("allDocs")}
           </p>
           <ul className="mt-3 flex flex-col gap-2.5">

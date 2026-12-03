@@ -134,7 +134,7 @@ function QrList() {
                             {t(`qrStatus.${qr.status}`)}
                           </Badge>
                           {partner && (
-                            <Badge tone="accent" className="normal-case tracking-normal">
+                            <Badge tone="accent">
                               {PARTNERS[partner].name}
                             </Badge>
                           )}

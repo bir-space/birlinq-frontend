@@ -52,7 +52,8 @@ one signature gradient moment per section at most.
 - `Select` — native `<select>` in the same field skin; label/error/hint props, `<option>`s as children.
 - `ConfirmModal` — "are you sure?" sheet (bottom sheet on phones, dialog from `sm`); every label is a prop (`title`, `text`, `confirmLabel`, `cancelLabel`), `danger` for a red confirm, `loading`/`error` inline.
 - `Logo` — birlinq wordmark with red dot; props size, href.
-- `Badge` — tone accent/muted/warn/danger/info.
+- `Badge` — tone accent/muted/warn/danger/info. Sentence case, 12px (FE-018): the text is whatever the message says, never `uppercase`.
+- Labels above a block use the `eyebrow` utility (`globals.css`); the name of a page section is `SectionLabel` from `components/dashboard/bits`. Neither is upper-cased or letter-spaced — don't paste the old `text-[11px] font-bold uppercase tracking-wider` string back in.
 - `Spinner`, `PageSpinner`.
 - `LangSwitcher` — locale pills.
 

@@ -206,7 +206,7 @@ export function PrivacyStep({
         })}
       </div>
 
-      <p className="mt-7 text-[11px] font-semibold uppercase tracking-wide text-muted-2">
+      <p className="eyebrow mt-7">
         {t("fineTuning")}
       </p>
       <div className="mt-2 rounded-(--radius-card) border border-card-border bg-card px-4 py-1">

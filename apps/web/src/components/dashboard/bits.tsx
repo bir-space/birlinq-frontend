@@ -124,7 +124,7 @@ export function IconCard({ className = "size-5" }: { className?: string }) {
 
 /* ---------- Small building blocks ---------- */
 
-/** Uppercase 11px section label (as in D3 mockup). */
+/** The name of a section of a page — sentence case, quiet (FE-018). */
 export function SectionLabel({
   children,
   action,
@@ -134,7 +134,7 @@ export function SectionLabel({
 }) {
   return (
     <div className="mb-2 flex items-end justify-between gap-3">
-      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-2">
+      <span className="text-[13px] font-semibold text-muted">
         {children}
       </span>
       {action}
@@ -235,7 +235,7 @@ export function StatCard({
       {dot && (
         <span className="absolute right-3.5 top-3.5 size-2 rounded-full bg-danger" />
       )}
-      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-2">
+      <p className="eyebrow">
         {label}
       </p>
       <p

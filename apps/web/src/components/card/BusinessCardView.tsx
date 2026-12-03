@@ -347,7 +347,7 @@ function Section({
   if (!when) return null;
   return (
     <section className="mt-6">
-      <h2 className="text-[11px] font-bold uppercase tracking-wider text-(--card-muted)">
+      <h2 className="text-[12px] font-semibold text-(--card-muted)">
         {title}
       </h2>
       <div className="mt-3">{children}</div>

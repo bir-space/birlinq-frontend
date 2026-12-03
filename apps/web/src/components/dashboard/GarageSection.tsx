@@ -430,11 +430,7 @@ function serviceState(s: GarageService): ServiceState {
   return "ok";
 }
 
-/**
- * The status is a sentence ("1 500 km to service"), so it is set as toned
- * text, not as a Badge: badges are uppercase by design and a sentence in
- * caps is shouting, not status.
- */
+/** The status is a sentence ("1 500 km to service"): toned text, not a pill. */
 const STATE_TONE: Record<ServiceState, string> = {
   unknown: "text-muted",
   ok: "text-success",

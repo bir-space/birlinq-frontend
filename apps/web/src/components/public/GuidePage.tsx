@@ -75,7 +75,7 @@ export function GuidePage() {
       <main className="flex-1">
         <div className="mt-6 flex flex-col items-center text-center">
           <Logo size="lg" />
-          <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-accent">
+          <p className="mt-5 text-[13px] font-semibold text-accent">
             {t("hero.eyebrow")}
           </p>
           <h1 className="mt-2 text-[26px] font-bold leading-tight">
