@@ -63,9 +63,9 @@ jobs:
 
       - run: npm ci
 
-      - name: Expo doctor
-        run: npx --yes expo-doctor@1.21.9
-        working-directory: apps/mobile
+      # expo-doctor is not a PR gate: it checks against Expo's live SDK patch
+      # list and turns red on every Expo release with no change here. It runs
+      # weekly instead (expo-doctor.yml).
 
       - name: Android bundle builds
         run: npm run bundle:check

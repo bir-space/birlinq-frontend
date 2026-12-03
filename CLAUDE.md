@@ -42,8 +42,9 @@ touching anything visual.
 - Dev: `npm run dev` → `http://localhost:3000`. Verify with `npm run typecheck`,
   `npm run lint`, `npm test` and `npm run build` before calling anything done — all four
   must be clean; after a change to anything a page renders, also `npm run e2e` (needs the
-  build). CI runs all five, plus `expo-doctor` and `bundle:check` for mobile, on every pull
-  request (FE-019, FE-020).
+  build). CI runs all five, plus the mobile `bundle:check`, on every pull request;
+  `expo-doctor` runs weekly, because Expo's live SDK patch list moves without us (FE-019,
+  FE-020).
 - If you're an agent running in a cloud sandbox without network access to
   `registry.npmjs.org`: you cannot run `npm install` there. Do the file work, then hand off
   the actual `npm install`/`npm run build` verification to the user's machine — don't claim
@@ -223,15 +224,16 @@ the sections above: when a skill's advice contradicts Stack, Critical Invariants
 ### Verification gaps (what the gates still do not cover)
 Closed by FE-019 and FE-020: ESLint (web + packages), unit tests, the refresh-on-401 tests,
 the locale key-set and package-boundary checks, e2e smoke of every page in RU/KK/EN over
-`/mock`, axe on the public and auth pages, `expo-doctor` and `bundle:check` in CI, and
+`/mock`, axe on the public and auth pages, `bundle:check` in CI and a weekly `expo-doctor`, and
 `noindex` on private routes. What remains:
 - **Nothing runs against the real backend.** E2E covers the `/mock` tree, whose endpoints
   are hand-written fixtures. A contract drift between `types.ts` and `openapi.yaml` shows
   up only in manual testing. Don't claim a flow works against the API because e2e is green.
 - **The cabinet is not under axe.** It is smoke-tested in three locales, but
   `a11y.spec.ts` covers the public, scan, card, activation and auth pages only.
-- **Mobile is not run.** CI typechecks it, runs `expo-doctor` and builds the Android
-  bundle; nothing renders a screen. `apps/mobile` is also not linted (`eslint-config-expo`
+- **Mobile is not run.** CI typechecks it and builds the Android bundle, and `expo-doctor`
+  runs weekly; nothing renders a screen. A red weekly doctor run is SDK drift: fix it with
+  `npx expo install --check` before it piles up. `apps/mobile` is also not linted (`eslint-config-expo`
   not adopted — a new dev dependency: propose, approve, log).
 - **Interaction flows are thin.** Smoke checks that each screen renders; only the plate
   field is driven end to end. Add a flow test with any change to a form's behaviour.

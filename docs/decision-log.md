@@ -979,8 +979,13 @@ channels, privacy rules — belongs to the backend log. Reference it from here, 
     dependencies move to the root workspace. `next build` no longer lints
     (`eslint.ignoreDuringBuilds`): it would resolve the root config against `apps/web`.
     `apps/mobile` stays unlinted until `eslint-config-expo` is adopted.
-  - **CI gains the e2e step and a `mobile` job**: `expo-doctor` (pinned 1.21.9) and
-    `bundle:check` (Android export).
+  - **CI gains the e2e step and a `mobile` job** that builds the Android bundle
+    (`bundle:check`). **`expo-doctor` (pinned 1.21.9) runs weekly and on demand**
+    (`expo-doctor.yml`), not on pull requests: it checks the installed `expo-*` packages
+    against Expo's live patch list, so it turns red on every Expo release with no change
+    here. Its first run found five packages behind the SDK 57 patch line (`expo` 57.0.19 →
+    ~57.0.34, `expo-constants`, `expo-linking`, `expo-router`, `expo-secure-store`); they
+    are brought up to it, and every native module still matches the root pins (FE-006).
 - **Rationale:** A hard KZ-only rule would refuse cars the backend accepts — foreign and
   pre-2012 plates are common — and a format rule binding both sides is the backend's to make.
   The refresh bugs were found by writing the tests against the documented intent, and each
