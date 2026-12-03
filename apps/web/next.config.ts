@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Workspace packages ship as TypeScript source, so Next compiles them itself.
   transpilePackages: ["@birlinq/api", "@birlinq/core", "@birlinq/i18n", "@birlinq/platform"],
+  // Lint is `npm run lint` from the repo root (one config for apps/web and
+  // packages/*, FE-020); `next build` running it again from apps/web would
+  // resolve that config against the wrong directory.
+  eslint: { ignoreDuringBuilds: true },
   async headers() {
     return [
       // The default locale has no URL prefix (`localePrefix: "as-needed"`).

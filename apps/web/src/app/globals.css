@@ -37,6 +37,8 @@ body {
   /* brand-blue already reads at 5.1:1 on paper; the lighter dark-surface
      step would not (2.9:1). */
   --color-accent-text: var(--color-accent);
+  --color-move-text: var(--color-move);
+  --color-id-text: var(--color-id);
 }
 
 /* A public card rendered with a light theme flips the UA colour scheme for
@@ -45,6 +47,8 @@ body {
 [data-scheme="light"] {
   color-scheme: light;
   --color-accent-text: var(--color-accent);
+  --color-move-text: var(--color-move);
+  --color-id-text: var(--color-id);
 }
 
 /* ---------- Labels ---------- */

@@ -1,5 +1,5 @@
-# FE-019. The gates CLAUDE.md asks for before every commit, run on every push
-# and pull request. No deploy step: release stays manual (README checklist).
+# FE-019, FE-020. The gates CLAUDE.md asks for before every commit, run on
+# every push and pull request. No deploy step: release stays manual (README).
 name: CI
 
 on:
@@ -15,9 +15,9 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  web:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -31,10 +31,10 @@ jobs:
       - name: Typecheck (web + mobile)
         run: npm run typecheck
 
-      - name: Lint (web)
+      - name: Lint (web + packages)
         run: npm run lint
 
-      - name: Unit tests and locale key sets
+      - name: Unit tests, locale key sets, package boundaries
         run: npm test
 
       - name: Build (web)
@@ -42,3 +42,31 @@ jobs:
         env:
           # Inlined at build time; CI only proves the bundle builds.
           NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+
+      - name: End-to-end and accessibility (/mock tree, all locales)
+        run: npm run e2e
+
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Expo doctor
+        run: npx --yes expo-doctor@1.21.9
+        working-directory: apps/mobile
+
+      - name: Android bundle builds
+        run: npm run bundle:check
+        working-directory: apps/mobile

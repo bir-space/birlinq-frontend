@@ -41,7 +41,9 @@ touching anything visual.
   (copy from `apps/web/.env.example`; never commit it)
 - Dev: `npm run dev` → `http://localhost:3000`. Verify with `npm run typecheck`,
   `npm run lint`, `npm test` and `npm run build` before calling anything done — all four
-  must be clean. CI runs the same four on every pull request (FE-019).
+  must be clean; after a change to anything a page renders, also `npm run e2e` (needs the
+  build). CI runs all five, plus `expo-doctor` and `bundle:check` for mobile, on every pull
+  request (FE-019, FE-020).
 - If you're an agent running in a cloud sandbox without network access to
   `registry.npmjs.org`: you cannot run `npm install` there. Do the file work, then hand off
   the actual `npm install`/`npm run build` verification to the user's machine — don't claim
@@ -199,11 +201,11 @@ the sections above: when a skill's advice contradicts Stack, Critical Invariants
 | New feature or page | `feature-dev:feature-dev` | An architectural choice still needs an approved `FE-NNN` entry **before** implementation; the skill's blueprint does not replace it |
 | React / Next.js performance | `vercel:react-best-practices` | Applies to `apps/web` (App Router). Ignore any rule that needs a new dependency or a state manager |
 | Bug | `engineering:debug`; with a Jam link, read its console and network logs first (Jam connector) | Reproduce against the real backend or the `/mock` tree, say which |
-| Before every commit | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` | Lint runs with `--max-warnings 0`: fix a warning or turn the rule off in `apps/web/eslint.config.mjs` with its reason — never `eslint-disable` to get green. See "Verification gaps" below for what this does not cover |
+| Before every commit | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, then `npm run e2e` if a page could render differently | Lint runs from the root with `--max-warnings 0`: fix a warning or turn the rule off in `eslint.config.mjs` with its reason — never `eslint-disable` to get green. A new `/mock` screen goes into `MOCK_ROUTES` in `apps/web/e2e/support.ts`. See "Verification gaps" below for what this does not cover |
 | Before a PR | `pr-review-toolkit:review-pr`, always with `silent-failure-hunter` | `publicApi.trackEvent` is fire-and-forget by design — not a finding. A swallowed error in `packages/api/src/client.ts` (refresh-on-401) always is |
 | PR already on GitHub | `code-review:code-review`; PRs and issues through the `github` plugin | Don't also run `engineering:code-review` — one review pass, not three |
 | Security | `claude-security` (scan changes) on anything touching `packages/api/src/client.ts`, `lib/auth/*`, `lib/push.ts`, `public/sw.js`, or the public forms (scenario, lead, abuse) | Invariant 3 (JWT) and invariant 8 (PrivacyFilter) are the threat model; a "simplification" there is a finding |
-| Accessibility | `design:accessibility-review` before shipping a public or auth page | Fix contrast with the contrast tokens in `CONVENTIONS.md`, never a hand-picked hex |
+| Accessibility | `apps/web/e2e/a11y.spec.ts` (axe, WCAG 2.1 AA) runs in CI; `design:accessibility-review` on top before shipping a new public or auth page, and add the page to that spec | Fix contrast with the contrast tokens in `CONVENTIONS.md`, never a hand-picked hex, and never by excluding an axe rule |
 | Indexing / metadata | `seo-audit:technical-seo-code-audit` when a change touches `generateMetadata`, `robots`, `manifest.ts`, `middleware.ts` or route structure | Public cards (`/p/[alias]`) are `noindex` on purpose — never "fix" that. A new private top-level route goes into `NOINDEX_PREFIXES` in `apps/web/next.config.ts`; never add a `Disallow` to `robots.ts` (FE-019) |
 | Design from Figma | Figma connector, as described in "Working Approach" | Quota is low: batch reads |
 | UX copy | `design:ux-copy` | Output lands in `packages/i18n/messages`, all three locales |
@@ -219,16 +221,20 @@ the sections above: when a skill's advice contradicts Stack, Critical Invariants
 - `code-modernization:*` — nothing here is legacy.
 
 ### Verification gaps (what the gates still do not cover)
-Closed by FE-019: ESLint, unit tests, CI, the locale key-set check, the package boundary
-check, and `noindex` on private routes. What remains:
-- **No component, end-to-end or accessibility tests.** Vitest runs pure logic in a `node`
-  environment only. A green suite says nothing about what a page renders or how a flow
-  behaves against the backend — don't claim it does. Adding a DOM environment or a browser
-  runner is a new dev dependency: propose, get approval, log an `FE-NNN` entry.
-- **Mobile is typechecked only.** CI does not run `expo-doctor` or `bundle:check`; run them
-  by hand from `apps/mobile` for any change that touches the app or `packages/*`.
-- **Lint covers `apps/web` only.** `packages/*` are guarded by `typecheck` (through both apps)
-  and the boundary test, not by ESLint.
+Closed by FE-019 and FE-020: ESLint (web + packages), unit tests, the refresh-on-401 tests,
+the locale key-set and package-boundary checks, e2e smoke of every page in RU/KK/EN over
+`/mock`, axe on the public and auth pages, `expo-doctor` and `bundle:check` in CI, and
+`noindex` on private routes. What remains:
+- **Nothing runs against the real backend.** E2E covers the `/mock` tree, whose endpoints
+  are hand-written fixtures. A contract drift between `types.ts` and `openapi.yaml` shows
+  up only in manual testing. Don't claim a flow works against the API because e2e is green.
+- **The cabinet is not under axe.** It is smoke-tested in three locales, but
+  `a11y.spec.ts` covers the public, scan, card, activation and auth pages only.
+- **Mobile is not run.** CI typechecks it, runs `expo-doctor` and builds the Android
+  bundle; nothing renders a screen. `apps/mobile` is also not linted (`eslint-config-expo`
+  not adopted — a new dev dependency: propose, approve, log).
+- **Interaction flows are thin.** Smoke checks that each screen renders; only the plate
+  field is driven end to end. Add a flow test with any change to a form's behaviour.
 
 ## Anti-Patterns I Will Reject
 

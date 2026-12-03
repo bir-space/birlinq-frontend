@@ -922,3 +922,86 @@ channels, privacy rules — belongs to the backend log. Reference it from here, 
     product question; the test makes changing it a visible decision.
   - Still not covered: component and end-to-end behaviour, accessibility, and the mobile
     app beyond `typecheck` (it has `expo-doctor` and `bundle:check`, which CI does not run).
+
+## FE-020 — Second pass on the verification gaps; KZ licence plates; two refresh bugs
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Owner:** Frontend lead (requested by the owner: "go over the verification gaps again;
+  bring `normalizePlate` to Kazakhstan norms")
+- **Context:** FE-019 left three gaps open: no component, end-to-end or accessibility tests;
+  mobile typechecked only; lint on `apps/web` only. Its plate test also pinned a behaviour
+  flagged as a product question: Cyrillic letters typed on a Russian layout were dropped
+  (`123АВС02` → `12302`). Separately, `packages/api/src/client.ts` — the refresh-on-401
+  path, the one place CLAUDE.md treats a swallowed error as always a finding — had no test.
+- **Decision:**
+  - **Licence plates follow the 2012 Kazakhstan standard, without refusing anything else.**
+    `apps/web/src/lib/plate.ts`: `normalizePlate` maps the Cyrillic look-alikes
+    (А В Е К М Н О Р С Т У Х, Kazakh Ү І) to latin, drops other non-latin characters and
+    separators, upper-cases, and caps at `LIMITS.licensePlate` (20, the backend's `max:20`).
+    `parseKzPlate` / `isKzPlate` recognise `123 ABC 02` (private) and `123 AB 02` (legal
+    entity) with region codes 01–20 (01 Astana … 17 Shymkent, 18 Abai, 19 Zhetysu,
+    20 Ulytau). `formatPlate` prints a recognised plate spaced as on the plate (public scan
+    page, activation car list) and any other plate exactly as stored. An unrecognised plate
+    gets a **non-blocking** hint under the field (`activation.plateFormatHint`,
+    `dashboard.detail.plateFormatHint`, three locales) and saves as typed.
+  - **Refresh-on-401 is tested and two bugs are fixed** (`packages/api/src/client.test.ts`,
+    19 tests over a stubbed `fetch`):
+    1. The single-flight slot was released in a `finally` that the "no refresh token"
+       early return never reached, so after one such 401 every later 401 in the tab got a
+       stale `false` without refreshing — an owner who signed back in was signed out each
+       time the access token expired, until a reload. The slot is now released on every
+       outcome.
+    2. Any non-OK refresh response cleared the session, contradicting its own comment
+       ("4xx means this token will never work again"). A 5xx, a proxy 502 or a 429 now
+       keeps the refresh token, exactly as a network failure already did; a 4xx other than
+       429 still clears it.
+  - **Playwright 1.63 + axe-core** (`apps/web/e2e`, `npm run e2e`, against a production
+    build on port 3100, browser locale `ru-RU`):
+    - `smoke.spec.ts`: the six public pages and the 25 `/mock` screens, in RU, KK and EN
+      (93 tests): no console error, no uncaught exception, no failed same-origin request,
+      and no raw message key in the rendered text or `<title>` (a message resolved on the
+      server never reaches the console).
+    - `a11y.spec.ts`: WCAG 2.1 A/AA on the landing, guide, terms, scan pages, public card,
+      activation and auth forms, desktop and phone viewport; a serious or critical
+      violation fails.
+    - `plate.spec.ts`: the plate field normalises Cyrillic input and shows the hint.
+    The cabinet is smoke-tested but not yet under axe. No component-test runner: the
+    `/mock` tree already renders every screen over fixtures, which covers the same ground
+    without a DOM emulator.
+  - **Landing contrast fixed with new contrast tokens**, not by excluding the rule:
+    `--color-move-text` (#6b93ee) and `--color-id-text` (#a78bfa), 5.0:1 or better on every
+    `/15` tint over ink, ink-soft and card (the base colours were 3.1:1 and 3.8:1), reset
+    to the base on light surfaces like `accent-text`. The partner strip drops `/80` from
+    `text-muted-2` (3.55:1 → 5.0:1).
+  - **One ESLint config at the repo root** (`eslint.config.mjs`) for `apps/web` (Next's
+    full preset) and `packages/*` (TypeScript + rules of hooks); the ESLint dev
+    dependencies move to the root workspace. `next build` no longer lints
+    (`eslint.ignoreDuringBuilds`): it would resolve the root config against `apps/web`.
+    `apps/mobile` stays unlinted until `eslint-config-expo` is adopted.
+  - **CI gains the e2e step and a `mobile` job**: `expo-doctor` (pinned 1.21.9) and
+    `bundle:check` (Android export).
+- **Rationale:** A hard KZ-only rule would refuse cars the backend accepts — foreign and
+  pre-2012 plates are common — and a format rule binding both sides is the backend's to make.
+  The refresh bugs were found by writing the tests against the documented intent, and each
+  new test was shown to fail on the old code. The smoke suite was first run with the
+  default `en-US` browser, which next-intl redirected to `/en`: RU had not been tested at
+  all; the locale is now pinned. The raw-key check was added after a deliberately removed
+  KK key slipped past the console check.
+- **Alternatives considered:** Rejecting non-KZ plates (blocks real owners). Testing
+  components with Testing Library + jsdom (a second rendering of the same screens the
+  `/mock` tree already renders in a real browser). Excluding the landing from axe as
+  "marketing" (the landing is the first page a visitor sees). A second ESLint config for
+  the packages (two configs to keep in step).
+- **Consequences:**
+  - New dev dependencies: `@playwright/test` 1.63.0, `@axe-core/playwright` (`apps/web`);
+    `eslint`, `eslint-config-next`, `@eslint/eslintrc` move to the root.
+  - Before every commit: `typecheck`, `lint`, `test`, `build`; `npm run e2e` after a
+    change to anything a page renders (it needs the build).
+  - **Open with the backend team:** keeping the refresh token after a 5xx means that if the
+    backend committed a rotation and a proxy then answered 502, the next refresh replays a
+    rotated token and trips theft detection (chain revoked, SEV2 alert). The network-error
+    branch has always had the same window. Whether `/auth/refresh` has a reuse grace window
+    is theirs to answer.
+  - The KZ region list (01–20) and the 2012 layouts are encoded in `plate.ts`; a new region
+    or layout is a one-line change there plus a test.

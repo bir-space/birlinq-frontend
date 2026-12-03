@@ -24,9 +24,9 @@ const COLOR_CLASSES = {
     border: "hover:border-move/50",
     glow: "bg-move/10",
     pillBg: "bg-move/15",
-    pillText: "text-move",
+    pillText: "text-move-text",
     dot: "bg-move",
-    cta: "hover:border-move hover:text-move",
+    cta: "hover:border-move hover:text-move-text",
   },
   biz: {
     border: "hover:border-biz/50",
@@ -40,9 +40,9 @@ const COLOR_CLASSES = {
     border: "hover:border-id/50",
     glow: "bg-id/10",
     pillBg: "bg-id/15",
-    pillText: "text-id",
+    pillText: "text-id-text",
     dot: "bg-id",
-    cta: "hover:border-id hover:text-id",
+    cta: "hover:border-id hover:text-id-text",
   },
 } as const;
 
