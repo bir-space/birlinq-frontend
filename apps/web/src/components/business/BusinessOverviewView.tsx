@@ -114,7 +114,7 @@ function BusinessOverview() {
                 </h2>
                 <Link
                   href={href("/dashboard/cards")}
-                  className="text-[13px] font-semibold text-accent transition-colors hover:text-white"
+                  className="text-[13px] font-semibold text-accent-text transition-colors hover:text-white"
                 >
                   {t("overview.cards.all")} →
                 </Link>

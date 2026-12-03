@@ -76,7 +76,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       <ul className="flex flex-col gap-2.5">
         {FEATURES.map((f) => (
           <li key={f} className="flex items-start gap-2.5 text-[14px] text-muted">
-            <IconCheck className="mt-0.5 size-4 shrink-0 text-accent" />
+            <IconCheck className="mt-0.5 size-4 shrink-0 text-accent-text" />
             {t(`plans.${plan}.${f}`)}
           </li>
         ))}
@@ -85,7 +85,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       {!isFree && (
         <Link
           href="/#lead"
-          className="mt-auto inline-flex h-9 items-center justify-center rounded-(--radius-btn) bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-[#2f68d8]"
+          className="mt-auto inline-flex h-9 items-center justify-center rounded-(--radius-btn) bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
         >
           {t("cta")}
         </Link>

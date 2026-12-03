@@ -48,7 +48,7 @@ const linkButtonBase =
   "inline-flex h-9 items-center justify-center gap-2 rounded-(--radius-btn) px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const linkButtonVariants = {
-  accent: "bg-accent text-white hover:bg-[#2f68d8]",
+  accent: "bg-accent text-white hover:bg-accent-hover",
   ghost:
     "bg-transparent text-muted border border-transparent hover:text-white hover:border-line",
 } as const;

@@ -113,7 +113,7 @@ export function SaveRow({
         {label}
       </Button>
       {feedback === "saved" && (
-        <span className="text-[13px] font-medium text-accent">
+        <span className="text-[13px] font-medium text-accent-text">
           {savedMessage}
         </span>
       )}

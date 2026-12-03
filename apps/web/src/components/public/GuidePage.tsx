@@ -45,8 +45,8 @@ const ACTIVATE_ICONS: Record<(typeof ACTIVATE_STEPS)[number], ReactNode> = {
 };
 
 const PLACE_CARDS = [
-  { key: "where", icon: IconMapPin, tone: "text-accent bg-accent/15" },
-  { key: "prep", icon: IconDroplet, tone: "text-accent bg-accent/15" },
+  { key: "where", icon: IconMapPin, tone: "text-accent-text bg-accent/15" },
+  { key: "prep", icon: IconDroplet, tone: "text-accent-text bg-accent/15" },
   { key: "wait", icon: IconClock, tone: "text-warn bg-warn/15" },
 ] as const;
 
@@ -75,7 +75,7 @@ export function GuidePage() {
       <main className="flex-1">
         <div className="mt-6 flex flex-col items-center text-center">
           <Logo size="lg" />
-          <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-accent">
+          <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-accent-text">
             {t("hero.eyebrow")}
           </p>
           <h1 className="mt-2 text-[26px] font-bold leading-tight">
@@ -93,7 +93,7 @@ export function GuidePage() {
           <ol className="mt-6 flex flex-col gap-5">
             {ACTIVATE_STEPS.map((s, i) => (
               <li key={s} className="flex items-start gap-4">
-                <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-card-border bg-card text-accent">
+                <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-card-border bg-card text-accent-text">
                   {ACTIVATE_ICONS[s]}
                   <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-brand-gradient text-[10px] font-bold text-white">
                     {i + 1}

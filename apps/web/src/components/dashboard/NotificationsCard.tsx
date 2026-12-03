@@ -218,7 +218,7 @@ function GuideLink() {
   return (
     <Link
       href="/guide#push"
-      className="text-[13px] font-semibold text-accent hover:underline"
+      className="text-[13px] font-semibold text-accent-text hover:underline"
     >
       {t("installCta")} →
     </Link>

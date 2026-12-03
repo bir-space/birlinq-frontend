@@ -118,7 +118,7 @@ export function QrPanel({
         </span>
         <a
           href={url}
-          className="max-w-full break-all text-center text-[13px] font-medium text-accent underline-offset-2 hover:underline"
+          className="max-w-full break-all text-center text-[13px] font-medium text-accent-text underline-offset-2 hover:underline"
         >
           {url}
         </a>
@@ -161,7 +161,7 @@ export function QrPanel({
       <p
         aria-live="polite"
         className={`min-h-4 text-center text-[12px] ${
-          notice === "copied" ? "text-accent" : "text-danger"
+          notice === "copied" ? "text-accent-text" : "text-danger"
         }`}
       >
         {notice === "copied"

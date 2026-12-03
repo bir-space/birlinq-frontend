@@ -120,7 +120,7 @@ export function ScenarioForm({
 
       {/* "Message goes to the owner" banner */}
       <div className="flex items-center gap-3 rounded-(--radius-card) border border-card-border bg-card p-4">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-text">
           <ScenarioIcon
             hint={`${scenario.icon ?? ""} ${scenario.code}`}
             className="size-5"

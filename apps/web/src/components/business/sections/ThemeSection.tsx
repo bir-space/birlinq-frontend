@@ -62,7 +62,7 @@ export function ThemeSection({ card, entity, feedback, run }: SectionProps) {
             href={href(`/p/${entity.alias}?theme=${theme}`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-accent transition-colors hover:text-white"
+            className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-accent-text transition-colors hover:text-white"
           >
             <IconExternal />
             {t("theme.previewOpen")}

@@ -35,7 +35,7 @@ export function LeadForm() {
   if (submitted) {
     return (
       <Card className="flex flex-col items-center justify-center gap-4 p-8 text-center sm:p-10">
-        <span className="grid size-16 place-items-center rounded-full bg-accent/15 text-accent">
+        <span className="grid size-16 place-items-center rounded-full bg-accent/15 text-accent-text">
           <svg
             viewBox="0 0 24 24"
             className="size-8"

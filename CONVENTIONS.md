@@ -35,6 +35,16 @@ Semantic (status only, distinct from brand): `--color-success` #22c55e (verified
 `--color-warn` #f59e0b, `--color-danger` #ef4444. There is no more brand-red token — the old
 red dot is retired; any "attention/unresolved" indicator uses `bg-danger`, not a brand color.
 
+Contrast tokens — use these, not the base colour, where the base fails WCAG AA:
+- **Accent as text** → `text-accent-text` (#6b93ee, 6.2:1 on card). Plain `text-accent` is
+  3.5–3.8:1 on dark: icons and borders only. `.light-surface` and `[data-scheme="light"]` reset
+  it to `accent`, the Geely scope to `geely`.
+- **Accent fill hover** → `hover:bg-accent-hover` (#2754be). Never a hand-picked hex.
+- **Destructive fill** behind white text → `bg-danger-fill` (#dc2626, 4.8:1) with
+  `hover:bg-danger-fill-hover`. `danger` stays the text, border and dot colour.
+- **Form-control border** on dark → `border-field-border` (#5b6378, 3.1:1 on card).
+  `card-border` stays the card stroke; it is too faint to mark a field's edge.
+
 Surfaces: `bg-ink` #06070b (app bg, near-black), `bg-ink-soft` #0a0c13,
 `bg-card` #10131c + `border-card-border` #232838, `border-line` #2b3143,
 `bg-paper` #f8fafc + `border-paper-border` #d6dee9, `border-paper-border-soft` #e5e7eb,
@@ -46,7 +56,7 @@ Voice: premium, simple, secure — restrained gradients (never neon/loud), gener
 one signature gradient moment per section at most.
 
 ## Shared UI (import from `@/components/ui/...`) — do NOT modify these files
-- `Button` — variants: primary (white pill), secondary (dark card pill), accent, ghost, danger; sizes sm/md(50px)/lg; `loading` prop.
+- `Button` — variants: primary (white pill), secondary (dark card pill), accent, brand (gradient, marketing only), ghost, danger; sizes sm/md(50px)/lg; `loading` prop.
 - `Card` — tone "dark" (default) | "light".
 - `Input`, `Textarea` — label/error/hint props, dark styled.
 - `Select` — native `<select>` in the same field skin; label/error/hint props, `<option>`s as children.

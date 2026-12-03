@@ -339,7 +339,7 @@ export function VehicleStep({
             </div>
 
             <div className="flex items-start gap-3 rounded-(--radius-btn) border border-card-border bg-card px-4 py-3">
-              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent-text">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path
                     d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"

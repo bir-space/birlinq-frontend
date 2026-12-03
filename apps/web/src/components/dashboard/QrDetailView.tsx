@@ -343,7 +343,7 @@ function QrDetail({ id }: { id: string }) {
               href={href(`/q/${qr.code}`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent transition-colors hover:text-white"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent-text transition-colors hover:text-white"
             >
               <IconExternal />
               {t("detail.openPublic")}
@@ -368,7 +368,7 @@ function QrDetail({ id }: { id: string }) {
                 <p className="mt-0.5 text-[12px] text-muted-2">
                   {t("detail.cardHint")}
                 </p>
-                <p className="mt-1.5 text-[13px] font-semibold text-accent">
+                <p className="mt-1.5 text-[13px] font-semibold text-accent-text">
                   {t("detail.cardOpen")} →
                 </p>
               </div>
@@ -439,7 +439,7 @@ function QrDetail({ id }: { id: string }) {
                   {tc("save")}
                 </Button>
                 {saved && (
-                  <span className="text-[13px] font-medium text-accent">
+                  <span className="text-[13px] font-medium text-accent-text">
                     {t("detail.saved")}
                   </span>
                 )}
