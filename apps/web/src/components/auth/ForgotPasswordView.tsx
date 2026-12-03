@@ -63,7 +63,7 @@ export function ForgotPasswordView() {
     <AuthShell>
       {sent ? (
         <div className="flex flex-col items-center pt-10 text-center">
-          <span className="flex size-16 items-center justify-center rounded-full bg-accent/15 text-accent">
+          <span className="flex size-16 items-center justify-center rounded-full bg-accent/15 text-accent-text">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path
                 d="M4 7l8 6 8-6M4 7v10h16V7M4 7h16"

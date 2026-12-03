@@ -61,7 +61,7 @@ export function AliasSection({ entity }: SectionProps) {
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-w-0 break-all font-mono text-[13px] text-accent underline-offset-2 hover:underline"
+                className="min-w-0 break-all font-mono text-[13px] text-accent-text underline-offset-2 hover:underline"
               >
                 {url}
               </a>

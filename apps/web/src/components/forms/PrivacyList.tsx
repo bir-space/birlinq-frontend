@@ -61,7 +61,7 @@ export function PrivacyList({
                 onClick={() => onPreset(preset)}
                 className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${
                   selected
-                    ? "border-accent bg-accent/15 text-accent"
+                    ? "border-accent bg-accent/15 text-accent-text"
                     : "border-card-border bg-ink-soft text-muted hover:border-line hover:text-white"
                 }`}
               >

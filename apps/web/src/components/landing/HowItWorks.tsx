@@ -66,7 +66,7 @@ export function HowItWorks() {
                 />
               )}
               <span
-                className="relative grid size-12 shrink-0 place-items-center rounded-full border border-card-border bg-card text-accent"
+                className="relative grid size-12 shrink-0 place-items-center rounded-full border border-card-border bg-card text-accent-text"
                 aria-hidden
               >
                 {ICONS[s]}

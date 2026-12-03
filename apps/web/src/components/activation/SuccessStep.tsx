@@ -33,7 +33,7 @@ export function SuccessStep() {
 
       <Card className="mt-8 w-full text-left">
         <div className="flex items-start gap-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-text">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path
                 d="M4 9l2-4h12l2 4M4 9h16M4 9v9a1 1 0 001 1h14a1 1 0 001-1V9"

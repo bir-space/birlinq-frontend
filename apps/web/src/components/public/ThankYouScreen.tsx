@@ -68,9 +68,9 @@ export function ThankYouScreen({
 
       {/* Privacy reassurance */}
       <div className="mt-6 flex items-start gap-3 rounded-(--radius-card) border border-accent/20 bg-accent/10 p-4">
-        <IconShieldCheck className="mt-0.5 size-5 shrink-0 text-accent" />
+        <IconShieldCheck className="mt-0.5 size-5 shrink-0 text-accent-text" />
         <div>
-          <p className="text-[13px] font-semibold text-accent">
+          <p className="text-[13px] font-semibold text-accent-text">
             {t("thanks.privacyTitle")}
           </p>
           <p className="mt-0.5 text-[12px] text-muted">
@@ -93,7 +93,7 @@ export function ThankYouScreen({
           {/* Lead block */}
           <Card className="mt-4">
             <div className="flex items-start gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-card-border bg-ink-soft text-accent">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-card-border bg-ink-soft text-accent-text">
                 <IconCar className="size-6" />
               </span>
               <div>

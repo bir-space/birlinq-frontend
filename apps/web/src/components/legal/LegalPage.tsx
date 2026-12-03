@@ -128,7 +128,7 @@ export async function LegalPage({
               <li key={other}>
                 <Link
                   href={`/${other}`}
-                  className="text-[14px] font-medium text-accent transition-colors hover:text-white"
+                  className="text-[14px] font-medium text-accent-text transition-colors hover:text-white"
                 >
                   {t(`docs.${other}`)}
                 </Link>

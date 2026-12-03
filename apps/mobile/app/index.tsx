@@ -80,7 +80,7 @@ export default function SignInScreen() {
               autoComplete="email"
               keyboardType="email-address"
               maxLength={LIMITS.email}
-              className="rounded-btn border border-card-border bg-card px-4 py-3 text-paper"
+              className="rounded-btn border border-field-border bg-card px-4 py-3 text-paper"
             />
           </View>
 
@@ -93,7 +93,7 @@ export default function SignInScreen() {
               placeholderTextColor="#6b7280"
               secureTextEntry
               autoCapitalize="none"
-              className="rounded-btn border border-card-border bg-card px-4 py-3 text-paper"
+              className="rounded-btn border border-field-border bg-card px-4 py-3 text-paper"
             />
           </View>
 

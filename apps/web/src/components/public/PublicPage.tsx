@@ -239,9 +239,9 @@ function PartnerStrip({ partner }: { partner: PartnerCode }) {
   const { name } = PARTNERS[partner];
   return (
     <div className="mb-6 flex items-start gap-3 rounded-(--radius-card) border border-accent/25 bg-accent/10 p-4">
-      <IconShieldCheck className="mt-0.5 size-5 shrink-0 text-accent" />
+      <IconShieldCheck className="mt-0.5 size-5 shrink-0 text-accent-text" />
       <div>
-        <p className="text-[13px] font-semibold text-accent">
+        <p className="text-[13px] font-semibold text-accent-text">
           {t("partner.badge", { partner: name })}
         </p>
         <p className="mt-0.5 text-[12px] text-muted">

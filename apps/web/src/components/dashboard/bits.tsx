@@ -151,7 +151,7 @@ export function IconBubble({
   tone?: "accent" | "muted" | "warn" | "danger";
 }) {
   const tones: Record<string, string> = {
-    accent: "bg-accent/15 text-accent",
+    accent: "bg-accent/15 text-accent-text",
     muted: "bg-white/8 text-muted",
     warn: "bg-warn/15 text-warn",
     danger: "bg-danger/15 text-danger",
@@ -240,7 +240,7 @@ export function StatCard({
       </p>
       <p
         className={`mt-1 text-[28px] font-bold leading-none ${
-          tone === "accent" ? "text-accent" : "text-white"
+          tone === "accent" ? "text-accent-text" : "text-white"
         }`}
       >
         {value}

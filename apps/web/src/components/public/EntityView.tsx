@@ -73,7 +73,7 @@ export function EntityView({
     <div className="flex flex-col">
       {/* Entity card */}
       <Card className="flex items-start gap-4">
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-card-border bg-ink-soft text-accent">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-card-border bg-ink-soft text-accent-text">
           <IconCar className="size-7" />
         </div>
         <div className="min-w-0 flex-1">
@@ -110,7 +110,7 @@ export function EntityView({
                 onClick={() => onSelectScenario(scenario)}
                 className="flex w-full cursor-pointer items-center gap-3 rounded-(--radius-card) border border-card-border bg-card p-4 text-left transition-colors hover:bg-[#16233d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink-soft text-accent">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink-soft text-accent-text">
                   <ScenarioIcon
                     hint={`${scenario.icon ?? ""} ${scenario.code}`}
                     className="size-5"
@@ -135,9 +135,9 @@ export function EntityView({
 
       {/* Privacy banner */}
       <div className="mt-6 flex items-start gap-3 rounded-(--radius-card) border border-accent/20 bg-accent/10 p-4">
-        <IconShieldCheck className="mt-0.5 size-5 shrink-0 text-accent" />
+        <IconShieldCheck className="mt-0.5 size-5 shrink-0 text-accent-text" />
         <div>
-          <p className="text-[13px] font-semibold text-accent">
+          <p className="text-[13px] font-semibold text-accent-text">
             {t("entity.privacyTitle")}
           </p>
           <p className="mt-0.5 text-[12px] text-muted">
