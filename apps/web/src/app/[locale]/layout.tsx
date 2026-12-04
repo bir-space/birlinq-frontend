@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { WebPlatform } from "@/lib/platform";
 import { AuthProvider } from "@/lib/auth/auth-provider";
+import { isSiteIndexable } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -14,7 +15,19 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  // Fallbacks for pages without their own, in the page's language. An
+  // unknown locale is answered by notFound() below; it still needs a title.
+  const t = await getTranslations({
+    locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
+    namespace: "landing.meta",
+  });
+  return {
   // Absolute base for OpenGraph and canonical URLs. Inlined at build time,
   // so a production bundle has to be built with NEXT_PUBLIC_APP_URL set;
   // the fallback only keeps `next dev` and local builds from throwing.
@@ -22,11 +35,13 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
   ),
   title: {
-    default: "birlinq — QR-стикеры для связи с владельцем",
+    default: t("title"),
     template: "%s · birlinq",
   },
-  description:
-    "birlinq — умные QR-наклейки: свяжитесь с владельцем машины или вещи, не раскрывая личных данных.",
+  description: t("description"),
+  // Pre-launch (FE-021): every page, until the build sets SITE_INDEXABLE=true.
+  // next.config.ts sends the same as a header.
+  ...(isSiteIndexable() ? {} : { robots: { index: false, follow: false } }),
   manifest: "/manifest.webmanifest",
   // iOS reads these when the site is added to the Home Screen, which is the
   // only way push works there at all.
@@ -38,7 +53,8 @@ export const metadata: Metadata = {
   icons: {
     apple: "/apple-touch-icon.png",
   },
-};
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

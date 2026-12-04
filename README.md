@@ -16,6 +16,7 @@ npm run dev                  # http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=   # публичный VAPID-ключ, выдаёт бэкенд; без него карточка уведомлений скрыта
 NEXT_PUBLIC_APP_URL=            # публичный origin фронта (https://…, без слэша в конце): уходит в QR-код и ссылки визитки, вшивается при next build; пусто = origin браузера, для локальной проверки этого достаточно
+SITE_INDEXABLE=                 # до запуска пусто: весь сайт noindex, nofollow (FE-021); `true` — только в проде, в день запуска, с пересборкой
 ```
 
 Проверки (FE-019, FE-020, их же гоняет CI на каждый PR): `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, затем `npm run e2e` (Playwright + axe по `/mock`, нужна сборка; один раз — `npx playwright install chromium` из `apps/web`). Для мобильного — `npx expo-doctor` и `npm run bundle:check` из `apps/mobile`.
@@ -36,6 +37,14 @@ Push живёт только на **https** и на `localhost` у разраб�
 - **Компьютер:** кнопка «Включить»; уведомления приходят, пока браузер запущен.
 - В шапке карточки стоит бейдж устройства (Компьютер / iPhone / Android) — по нему видно, какой из трёх сценариев отрисовался, даже на скриншоте. В dev-сборке под карточкой дополнительно печатается `push: <state> · <platform> · standalone=…`.
 - **Посмотреть все три сценария без телефона:** DevTools → Toggle device toolbar → iPhone или Pixel, перезагрузить `/dashboard`. Сценарий выбирается по User-Agent, а для iOS решение «вкладка или приложение» принимается по `standalone`, а не по наличию API — поэтому эмуляция iPhone честно показывает шаги установки, а эмуляция Android — кнопку.
+
+### Запуск в публичный доступ (FE-021)
+
+Пока `SITE_INDEXABLE` не равен ровно `true`, каждый ответ несёт `X-Robots-Tag: noindex, nofollow`, каждая страница — `<meta name="robots" content="noindex, nofollow">`, `sitemap.xml` пуст, а `robots.txt` на него не ссылается. Открыть сайт:
+
+1. Закрыты плейсхолдеры юрстраниц (`[уточняется]`, см. ниже) и работает форма заявки на лендинге — индексировать раньше нельзя.
+2. На прод-сборке заданы `SITE_INDEXABLE=true` и окончательный `NEXT_PUBLIC_APP_URL`, затем `next build` — переменная читается при сборке, `next start` её не перечитает.
+3. Проверка: `curl -I https://<домен>/` — нет `X-Robots-Tag`; `curl -I https://<домен>/dashboard` — есть (FE-019); `/robots.txt` ссылается на `/sitemap.xml`, в нём лендинг и инструкция в трёх локалях и четыре юрдокумента на RU.
 
 ### Визитки Business: чек-лист деплоя
 

@@ -8,7 +8,11 @@ import { PageSpinner } from "@/components/ui/Spinner";
 import { FormAlert } from "@/components/auth/FormAlert";
 import { detailsToFieldErrors } from "@/components/auth/helpers";
 import { useApi } from "@birlinq/platform";
-import { ApiRequestError, isValidationError } from "@birlinq/api";
+import {
+  ApiRequestError,
+  isValidationError,
+  newIdempotencyKey,
+} from "@birlinq/api";
 import { LIMITS } from "@birlinq/api";
 import { formatPlate, isKzPlate, normalizePlate } from "@/lib/plate";
 import type { Entity } from "@birlinq/api";
@@ -66,6 +70,13 @@ export function VehicleStep({
   const [plate, setPlate] = useState("");
   const [errors, setErrors] = useState<FormState>({});
   const [submitting, setSubmitting] = useState(false);
+  // The car is created once per visit to this form, then its profile is
+  // retried on its own. Doing both in one call per submit left an empty car
+  // behind every time the profile step failed (a 422 on the plate, a 5xx) —
+  // and each corrected resubmit made another. The key covers a double tap
+  // before the first create has answered.
+  const [draftCarId, setDraftCarId] = useState<string | null>(null);
+  const [createKey, setCreateKey] = useState(newIdempotencyKey);
 
   useEffect(() => {
     let cancelled = false;
@@ -131,10 +142,19 @@ export function VehicleStep({
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
+    let carId = draftCarId;
     try {
       // POST /entities only accepts { type, title } — the vehicle profile is
-      // attached through PUT /entities/{id}/vehicle (both done by createVehicle).
-      const entity = await api.entities.createVehicle({
+      // attached through PUT /entities/{id}/vehicle.
+      if (!carId) {
+        const { entity: created } = await api.entities.create(
+          { type: "car" },
+          { idempotencyKey: createKey }
+        );
+        carId = created.id;
+        setDraftCarId(carId);
+      }
+      const { entity } = await api.entities.upsertVehicle(carId, {
         make: make.trim(),
         model: model.trim(),
         color: resolvedColor,
@@ -142,6 +162,19 @@ export function VehicleStep({
       });
       onDone(entity);
     } catch (err) {
+      // The create was refused outright (a 4xx other than 429): the next
+      // attempt is a new request. On a network error, a 5xx or a 429 the car
+      // may exist already, so the same key goes again and the backend
+      // answers with that car instead of making a second one.
+      if (
+        !carId &&
+        err instanceof ApiRequestError &&
+        err.status >= 400 &&
+        err.status < 500 &&
+        err.status !== 429
+      ) {
+        setCreateKey(newIdempotencyKey());
+      }
       if (err instanceof ApiRequestError) {
         if (isValidationError(err)) {
           const fe = detailsToFieldErrors(err.details);
@@ -156,7 +189,7 @@ export function VehicleStep({
                 : undefined,
           });
         } else {
-          setErrors({ form: err.message || t("createError") });
+          setErrors({ form: t("createError") });
         }
       } else {
         setErrors({ form: t("createError") });

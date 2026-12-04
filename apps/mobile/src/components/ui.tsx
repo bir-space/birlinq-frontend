@@ -94,13 +94,16 @@ export function SecondaryButton({
   );
 }
 
-export function Badge({ label, tone }: { label: string; tone: "new" | "muted" }) {
+const badgeTones = {
+  new: "bg-accent",
+  // Status, not brand: an activated QR is `success` (invariant 6).
+  success: "bg-success/20",
+  muted: "border border-card-border",
+} as const;
+
+export function Badge({ label, tone }: { label: string; tone: keyof typeof badgeTones }) {
   return (
-    <View
-      className={`self-start rounded-btn px-2 py-1 ${
-        tone === "new" ? "bg-accent" : "border border-card-border"
-      }`}
-    >
+    <View className={`self-start rounded-btn px-2 py-1 ${badgeTones[tone]}`}>
       <Text className="text-xs text-paper">{label}</Text>
     </View>
   );

@@ -110,17 +110,19 @@ export const authApi = {
   /**
    * POST /auth/logout-all → 204. Revokes every refresh token of the user.
    * The button for "sign out everywhere" after a suspected compromise.
+   *
+   * Unlike `logout`, a failure is not swallowed: the caller has to tell the
+   * owner that other sessions may still be alive, so they can retry. The
+   * local session is ended only once the server confirmed — clearing it on a
+   * failed call would send the owner to the login page looking exactly like
+   * success. (If the refresh token is already dead, `apiFetch` has cleared
+   * the store itself before this rethrows.)
    */
   async logoutAll(): Promise<void> {
-    try {
-      if (tokens().hasSession()) {
-        await apiFetch<void>("/auth/logout-all", { method: "POST", auth: true });
-      }
-    } catch {
-      // Same as logout: never trap the user in a session locally.
-    } finally {
-      tokens().clear();
+    if (tokens().hasSession()) {
+      await apiFetch<void>("/auth/logout-all", { method: "POST", auth: true });
     }
+    tokens().clear();
   },
 
   /** GET /auth/me → { user } */
@@ -276,10 +278,10 @@ export const entitiesApi = {
    * `idempotencyKey` to keep one key across the retries of a single form
    * submission, so a double tap cannot create two cards.
    * `contact` and `privacy_settings` ride along and are applied in the same
-   * transaction (D-041); a car still gets its profile through `upsertVehicle`
-   * (see `createVehicle`). A card comes back with its permanent `alias`,
-   * drawn by the server (D-044); an `alias` key in the body, even `null`, is
-   * 422 `details.alias`. 409 CARD_LIMIT_REACHED is a business outcome to
+   * transaction (D-041); a car still gets its profile through `upsertVehicle`.
+   * A card comes back with its permanent `alias`, drawn by the server
+   * (D-044); an `alias` key in the body, even `null`, is 422
+   * `details.alias`. 409 CARD_LIMIT_REACHED is a business outcome to
    * surface, not a bug.
    */
   create(
@@ -397,22 +399,6 @@ export const entitiesApi = {
     return apiFetch<{ stats: EntityStats }>(`/entities/${id}/stats`, {
       auth: true,
     });
-  },
-
-  /** Convenience: create a car entity and attach its vehicle profile. */
-  async createVehicle(
-    vehicle: UpsertVehicleRequest,
-    title?: string | null
-  ): Promise<Entity> {
-    const { entity } = await entitiesApi.create({
-      type: "car",
-      ...(title ? { title } : {}),
-    });
-    const { entity: withProfile } = await entitiesApi.upsertVehicle(
-      entity.id,
-      vehicle
-    );
-    return withProfile;
   },
 };
 

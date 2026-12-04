@@ -57,6 +57,12 @@ export const ErrorCode = {
   /** 415: a body that is not application/json on a JSON route. */
   UnsupportedMediaType: "UNSUPPORTED_MEDIA_TYPE",
   RateLimited: "RATE_LIMITED",
+  /**
+   * Client-side, never sent by the backend: a 2xx whose body is not JSON —
+   * a captive portal, a proxy's HTML page, a truncated response. Raised so
+   * the caller shows an error instead of treating the request as done.
+   */
+  MalformedResponse: "MALFORMED_RESPONSE",
   /** 404 on a garage route: the module is switched off on this backend. */
   ModuleDisabled: "MODULE_DISABLED",
   /** 409 on PUT /entities/{id}/garage: only a car has a garage. */
@@ -194,13 +200,24 @@ export function newIdempotencyKey(): string {
   return crypto.randomUUID();
 }
 
-async function parseBody(res: Response): Promise<unknown> {
+type Body =
+  | { kind: "empty" }
+  | { kind: "json"; value: unknown }
+  | { kind: "invalid" };
+
+/**
+ * Read a body, telling "nothing there" (a 204) apart from "something that
+ * is not JSON". Folding the two into `null` made an HTML 200 from a proxy
+ * resolve as success: a public form showed "sent" for a request the backend
+ * never received.
+ */
+async function readBody(res: Response): Promise<Body> {
   const text = await res.text();
-  if (!text) return null;
+  if (!text) return { kind: "empty" };
   try {
-    return JSON.parse(text);
+    return { kind: "json", value: JSON.parse(text) };
   } catch {
-    return null;
+    return { kind: "invalid" };
   }
 }
 
@@ -232,7 +249,7 @@ async function rotateTokens(): Promise<boolean> {
   }
 
   let res: Response;
-  let body: unknown;
+  let body: Body;
   try {
     res = await fetch(`${apiBaseUrl()}/auth/refresh`, {
       method: "POST",
@@ -242,14 +259,27 @@ async function rotateTokens(): Promise<boolean> {
       },
       body: JSON.stringify({ refresh_token: refreshToken }),
     });
-    body = await parseBody(res);
+    body = await readBody(res);
   } catch {
     // Network blip — keep the session so the next attempt can retry.
     return false;
   }
 
   if (res.ok) {
-    const auth = normalizeAuthResponse(body);
+    if (body.kind !== "json") {
+      // A 200 that does not even claim to be JSON came from something in
+      // between (captive portal, proxy page): the backend never saw the
+      // token, so keep it, as for a network failure.
+      // A 200 that claims JSON but does not parse is the backend's answer,
+      // cut short: it has most likely rotated the token already, and
+      // presenting the old one again trips theft detection, which ends
+      // every session of the account. Clear this device instead.
+      const type = res.headers.get("Content-Type") ?? "";
+      if (!/\bjson\b/i.test(type)) return false;
+      tokens().clear();
+      return false;
+    }
+    const auth = normalizeAuthResponse(body.value);
     if (!auth) {
       tokens().clear();
       return false;
@@ -330,14 +360,24 @@ export async function apiFetch<T>(
     }
   }
 
+  const parsed = await readBody(res);
+  const requestId = res.headers.get("X-Request-Id");
+
   if (!res.ok) {
-    const errBody = (await parseBody(res)) as Partial<ApiError> | null;
+    const errBody =
+      parsed.kind === "json" && parsed.value && typeof parsed.value === "object"
+        ? (parsed.value as Partial<ApiError>)
+        : null;
+    throw new ApiRequestError(res.status, errBody, requestId);
+  }
+
+  if (parsed.kind === "invalid") {
     throw new ApiRequestError(
       res.status,
-      errBody,
-      res.headers.get("X-Request-Id")
+      { code: ErrorCode.MalformedResponse },
+      requestId
     );
   }
 
-  return (await parseBody(res)) as T;
+  return (parsed.kind === "json" ? parsed.value : null) as T;
 }

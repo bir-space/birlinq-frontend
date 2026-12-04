@@ -184,6 +184,21 @@ describe("apiFetch — refresh on 401", () => {
     expect(store.refresh).toBeNull();
   });
 
+  // The backend has most likely rotated already; the old token would trip
+  // theft detection and end every session of the account.
+  it("drops the session when a 200 refresh is JSON cut short", async () => {
+    serve((url) =>
+      isRefresh(url)
+        ? new Response('{"tokens":{"access_tok', {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
+        : json(401, null)
+    );
+    await expect(apiFetch("/auth/me", { auth: true })).rejects.toMatchObject({ status: 401 });
+    expect(store.refresh).toBeNull();
+  });
+
   it("drops the session when a 200 refresh carries no usable tokens", async () => {
     serve((url) => (isRefresh(url) ? json(200, { user: { id: "u-1" } }) : json(401, null)));
     await expect(apiFetch("/auth/me", { auth: true })).rejects.toMatchObject({ status: 401 });
@@ -196,6 +211,7 @@ describe("apiFetch — refresh on 401", () => {
     ["a proxy answers 502", () => new Response("<html>Bad Gateway</html>", { status: 502 })],
     ["the backend answers 503", () => json(503, null)],
     ["the refresh is rate-limited (429)", () => json(429, { code: "RATE_LIMITED" })],
+    ["a captive portal answers 200 with HTML", () => new Response("<html>Login to Wi-Fi</html>", { status: 200 })],
   ])("keeps the session when %s", async (_label, refreshResponse) => {
     serve((url) => (isRefresh(url) ? refreshResponse() : json(401, null)));
     await expect(apiFetch("/auth/me", { auth: true })).rejects.toMatchObject({ status: 401 });
@@ -204,6 +220,20 @@ describe("apiFetch — refresh on 401", () => {
 });
 
 describe("apiFetch — errors", () => {
+  it("rejects a 2xx whose body is not JSON instead of resolving null", async () => {
+    serve(() => new Response("<html>Portal</html>", { status: 200, headers: { "X-Request-Id": "req-7" } }));
+    await expect(apiFetch("/x")).rejects.toMatchObject({
+      status: 200,
+      code: "MALFORMED_RESPONSE",
+      requestId: "req-7",
+    });
+  });
+
+  it("resolves an empty 2xx (204) as null", async () => {
+    serve(() => new Response(null, { status: 204 }));
+    await expect(apiFetch("/x")).resolves.toBeNull();
+  });
+
   it("falls back to the X-Request-Id header when the body is not our envelope", async () => {
     serve(() => new Response("<html>oops</html>", { status: 500, headers: { "X-Request-Id": "req-9" } }));
     await expect(apiFetch("/x")).rejects.toMatchObject({

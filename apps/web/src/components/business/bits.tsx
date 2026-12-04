@@ -4,19 +4,18 @@ import type { ComponentProps, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Entity, EntityStatus } from "@birlinq/api";
-import { Badge } from "@/components/ui/Badge";
+import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/card/Avatar";
 import { imageSrc } from "@/components/card/hrefs";
 import { IconChevronRight } from "@/components/dashboard/bits";
 
-type BadgeTone = "accent" | "muted" | "warn" | "danger" | "info";
 
 /** Published → brand accent; hidden → muted; blocked by moderation → danger. */
 export function cardStatusTone(status: EntityStatus): BadgeTone {
   switch (status) {
     case "active":
-      return "accent";
+      return "success";
     case "blocked":
       return "danger";
     default:

@@ -64,7 +64,7 @@ export default function QrScreen() {
                   <Text className="flex-1 text-base text-paper">{titleFor(qr)}</Text>
                   <Badge
                     label={t(`qrStatus.${qr.status}`)}
-                    tone={qr.status === "activated" ? "new" : "muted"}
+                    tone={qr.status === "activated" ? "success" : "muted"}
                   />
                 </View>
                 <Text className="mt-1 text-xs text-muted-2">

@@ -1010,3 +1010,59 @@ channels, privacy rules — belongs to the backend log. Reference it from here, 
     is theirs to answer.
   - The KZ region list (01–20) and the 2012 layouts are encoded in `plate.ts`; a new region
     or layout is a one-line change there plus a test.
+
+## FE-021 — Pre-launch `noindex` on the whole site; sitemap, canonical and hreflang
+
+- **Status:** Accepted
+- **Date:** 2026-12-04
+- **Owner:** Frontend lead (requested by the owner: "put noindex, nofollow on the whole site
+  until we open it to the public"; and the SEO items of the 2026-12-03 audit)
+- **Context:** FE-019 left the landing, the guide and the four legal pages indexable, while
+  the product is not public yet: the legal documents still carry placeholders and the
+  landing's lead form sends nothing. The audit also found no sitemap, no canonical URLs, an
+  RU-only default `<title>`/description for every locale, hreflang emitted for every route
+  (private ones included) by next-intl's `Link` response header, the KK and EN legal pages
+  serving the same Russian body as RU under separate URLs, a language switcher made of
+  buttons (no crawlable link to `/kk` or `/en`), and no link to the guide from the landing.
+- **Decision:**
+  - **One build-time switch, `SITE_INDEXABLE`.** Anything other than the exact string `true`
+    means pre-launch: every response gets `X-Robots-Tag: noindex, nofollow`
+    (`next.config.ts`), every page gets `robots: { index: false, follow: false }` from the
+    root `[locale]/layout.tsx`, and `sitemap.xml` is empty and not referenced from
+    `robots.txt`. It is a server variable read at `next build` (headers are compiled into the
+    build, static pages are prerendered), so changing it needs a rebuild. The default is
+    `noindex`: forgetting the variable cannot open the site by accident. `robots.txt` still
+    disallows nothing (FE-019) — a crawler must fetch a page to see its `noindex`.
+  - **When `SITE_INDEXABLE=true`:** the FE-019 per-prefix `noindex` applies as before;
+    `sitemap.xml` lists the landing and the guide in RU, KK and EN with `alternates`, and
+    the four legal pages in RU only, with `lastModified` from each document's `updated`
+    field; `robots.txt` points to it.
+  - **Canonical and hreflang move into page metadata.** `lib/seo.ts` builds
+    `alternates.canonical` and `alternates.languages` (`ru`, `kk`, `en`, `x-default` → RU)
+    for the landing and the guide. The KK and EN legal pages are canonical to the RU URL and
+    carry no hreflang: the body is Russian on all three (FE-013), so they are duplicates, not
+    translations. next-intl's `Link` header is turned off (`alternateLinks: false`) — it
+    listed alternates for the cabinet and the auth pages too.
+  - **The default title and description are per locale** (`landing.meta`), not hardcoded
+    Russian; the legal pages get a description in all three locales.
+  - **The language switcher is links** (`hrefLang`, `aria-current`), so each locale is
+    reachable from HTML; a click keeps the query string, which the activation and reset
+    links depend on. The landing footer links to the guide.
+  - **Not done:** an About page and Organization JSON-LD. Both need the legal entity's
+    details (name, BIN, address, contacts), which are still placeholders; publishing them
+    half-filled is worse than not having them.
+- **Rationale:** A switch with a safe default, rather than a branch to remember to revert:
+  the launch becomes one variable on the production build plus a rebuild, and a preview or
+  CI build can never be indexed. Both the header and the meta tag, because the header also
+  covers non-HTML responses and the meta tag survives a proxy that strips headers.
+- **Alternatives considered:** `Disallow: /` in `robots.txt` (crawlers then never see
+  `noindex` and can still index bare URLs from links — FE-019). A `NEXT_PUBLIC_` variable
+  (nothing in the browser needs it). HTTP basic auth on the whole site (blocks the QR scan
+  pages, which must work for strangers from paper today). hreflang for the legal pages
+  (would declare three copies of one Russian text as translations).
+- **Consequences:**
+  - Launch checklist (README): set `SITE_INDEXABLE=true` and `NEXT_PUBLIC_APP_URL` on the
+    production build, rebuild, then check `/robots.txt`, `/sitemap.xml` and the absence of
+    `X-Robots-Tag` on `/`.
+  - CI and e2e builds run without the variable, so they test the pre-launch state; the
+    indexable branch is covered by a unit test of `lib/seo.ts`, not by e2e.

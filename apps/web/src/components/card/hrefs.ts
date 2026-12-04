@@ -30,8 +30,23 @@ export function instagramHref(raw: string): string {
   return `https://instagram.com/${encodeURIComponent(handle)}`;
 }
 
-export function mailtoHref(raw: string): string {
-  return `mailto:${raw.trim()}`;
+/**
+ * A mailto: link for one plain address, or null to render it as text.
+ *
+ * Everything after a "?" in a mailto: URL is read by the mail client as
+ * header fields (to, cc, bcc, subject, body), so a stored value carrying one
+ * would let a card owner pre-fill the visitor's message. Only a bare
+ * `local@domain` passes, and both halves are percent-encoded on the way out.
+ */
+const PLAIN_EMAIL = /^[^\s@?&#,;:%<>()[\]\\"]+@[^\s@?&#,;:%<>()[\]\\"]+\.[^\s@?&#,;:%<>()[\]\\"]+$/;
+
+export function mailtoHref(raw: string): string | null {
+  const value = raw.trim();
+  if (!PLAIN_EMAIL.test(value) || /[\u0000-\u001f\u007f]/.test(value)) {
+    return null;
+  }
+  const at = value.lastIndexOf("@");
+  return `mailto:${encodeURIComponent(value.slice(0, at))}@${encodeURIComponent(value.slice(at + 1))}`;
 }
 
 /**

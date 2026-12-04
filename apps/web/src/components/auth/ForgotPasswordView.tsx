@@ -49,7 +49,7 @@ export function ForgotPasswordView() {
         } else if (err.status === 429) {
           setFormError(t("errors.rateLimited"));
         } else {
-          setFormError(err.message || t("errors.generic"));
+          setFormError(t("errors.generic"));
         }
       } else {
         setFormError(t("errors.generic"));

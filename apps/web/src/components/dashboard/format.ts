@@ -1,4 +1,5 @@
 import type { InteractionStatus, QrStatus } from "@birlinq/api";
+import type { BadgeTone } from "@/components/ui/Badge";
 
 /** Loose translator signature so helpers can accept next-intl's `t`. */
 export type TranslateFn = (
@@ -64,18 +65,17 @@ export function dayGroup(iso: string): "today" | "yesterday" | "earlier" {
   return "earlier";
 }
 
-type BadgeTone = "accent" | "muted" | "warn" | "danger" | "info";
 
 export const interactionBadgeTone: Record<InteractionStatus, BadgeTone> = {
   new: "warn",
-  resolved: "accent",
+  resolved: "success",
   spam: "danger",
 };
 
 export function qrBadgeTone(status: QrStatus): BadgeTone {
   switch (status) {
     case "activated":
-      return "accent";
+      return "success";
     case "paused":
       return "warn";
     case "blocked":

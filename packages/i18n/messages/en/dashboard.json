@@ -291,6 +291,7 @@
     "logoutAllTitle": "Sign out everywhere",
     "logoutAllHint": "Ends every session, including this one",
     "logoutAll": "Sign out everywhere",
+    "logoutAllFailed": "Could not end your other sessions — they may still be active. Check your connection and try again.",
     "legalHint": "birlinq rules and policies",
     "avatar": {
       "label": "Profile photo",

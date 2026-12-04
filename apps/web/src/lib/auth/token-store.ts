@@ -8,6 +8,14 @@ import { isUsableToken } from "@birlinq/api";
  *    refresh tokens on every use and cascade-revokes on theft detection).
  *  - user snapshot: localStorage for instant hydration.
  *
+ * When storage cannot be written (private mode, quota), the refresh token is
+ * kept in memory instead, so the session survives until the tab closes rather
+ * than ending at the first access-token expiry.
+ *
+ * Sign-out propagates across tabs: removing the refresh token fires a
+ * `storage` event in every other tab, which drops its in-memory access token,
+ * so a tab left open after "log out" stops being signed in.
+ *
  * Every write and every read is validated. `localStorage.setItem(k, undefined)`
  * silently stores the string "undefined", which then goes out on the wire and
  * comes back as `422 refresh_token must be at least 32 characters` — guarding
@@ -18,6 +26,8 @@ const REFRESH_KEY = "birlinq.refresh_token";
 const USER_KEY = "birlinq.user";
 
 let accessToken: string | null = null;
+/** Only set while localStorage refuses writes; see `writeStorage`. */
+let refreshFallback: string | null = null;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -36,12 +46,14 @@ function readStorage(key: string): string | null {
   }
 }
 
-function writeStorage(key: string, value: string) {
-  if (typeof window === "undefined") return;
+/** False when the write did not land (quota or disabled storage). */
+function writeStorage(key: string, value: string): boolean {
+  if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(key, value);
+    return true;
   } catch {
-    /* quota or disabled storage — session degrades to memory-only */
+    return false;
   }
 }
 
@@ -61,9 +73,10 @@ export const tokenStore = {
 
   /** Returns null for anything unusable, and evicts the bad value. */
   getRefreshToken(): string | null {
-    const raw = readStorage(REFRESH_KEY);
+    const raw = readStorage(REFRESH_KEY) ?? refreshFallback;
     if (raw === null) return null;
     if (!isUsableToken(raw)) {
+      refreshFallback = null;
       removeStorage(REFRESH_KEY);
       removeStorage(USER_KEY);
       return null;
@@ -89,18 +102,31 @@ export const tokenStore = {
    */
   setSession(auth: AuthResponse) {
     accessToken = auth.tokens.access_token;
-    writeStorage(REFRESH_KEY, auth.tokens.refresh_token);
+    // Memory holds the token only while storage refuses it. On a failed
+    // write the previous token is evicted too: storage is read first, and
+    // presenting an already-rotated token trips the backend's theft
+    // detection, which ends every session of the account.
+    if (writeStorage(REFRESH_KEY, auth.tokens.refresh_token)) {
+      refreshFallback = null;
+    } else {
+      removeStorage(REFRESH_KEY);
+      refreshFallback = auth.tokens.refresh_token;
+    }
     writeStorage(USER_KEY, JSON.stringify(auth.user));
     emit();
   },
 
   setUser(user: User) {
+    // A write landing after sign-out (a request that was in flight) must
+    // not put the user snapshot back.
+    if (!this.hasSession()) return;
     writeStorage(USER_KEY, JSON.stringify(user));
     emit();
   },
 
   clear() {
     accessToken = null;
+    refreshFallback = null;
     removeStorage(REFRESH_KEY);
     removeStorage(USER_KEY);
     emit();
@@ -116,3 +142,20 @@ export const tokenStore = {
     return () => listeners.delete(listener);
   },
 };
+
+/**
+ * Another tab signed out (or storage was wiped): this tab's access token
+ * belongs to the same ended session, so drop it and let `AuthProvider` see
+ * `hasSession() === false`. A changed value is a rotation by the other tab
+ * and needs nothing — the next refresh reads the new token from storage.
+ */
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.storageArea !== window.localStorage) return;
+    if (event.key !== REFRESH_KEY && event.key !== null) return;
+    if (event.key === REFRESH_KEY && event.newValue !== null) return;
+    accessToken = null;
+    refreshFallback = null;
+    emit();
+  });
+}
