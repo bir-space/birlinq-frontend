@@ -36,6 +36,12 @@ export function LandingFooter() {
               {label}
             </a>
           ))}
+          <Link
+            href="/guide"
+            className="text-[13px] font-medium text-muted transition-colors hover:text-white"
+          >
+            {t("footer.guide")}
+          </Link>
         </nav>
       </div>
 

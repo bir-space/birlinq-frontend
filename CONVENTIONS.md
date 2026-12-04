@@ -65,10 +65,10 @@ one signature gradient moment per section at most.
 - `Select` — native `<select>` in the same field skin; label/error/hint props, `<option>`s as children.
 - `ConfirmModal` — "are you sure?" sheet (bottom sheet on phones, dialog from `sm`); every label is a prop (`title`, `text`, `confirmLabel`, `cancelLabel`), `danger` for a red confirm, `loading`/`error` inline.
 - `Logo` — birlinq wordmark with red dot; props size, href.
-- `Badge` — tone accent/muted/warn/danger/info. Sentence case, 12px (FE-018): the text is whatever the message says, never `uppercase`.
+- `Badge` — tone accent/success/muted/warn/danger/info (`BadgeTone`). A status (activated, resolved, active) is `success`, never `accent` — invariant 6. Sentence case, 12px (FE-018): the text is whatever the message says, never `uppercase`.
 - Labels above a block use the `eyebrow` utility (`globals.css`); the name of a page section is `SectionLabel` from `components/dashboard/bits`. Neither is upper-cased or letter-spaced — don't paste the old `text-[11px] font-bold uppercase tracking-wider` string back in.
 - `Spinner`, `PageSpinner`.
-- `LangSwitcher` — locale pills.
+- `LangSwitcher` — locale pills, rendered as links (`hrefLang`, `aria-current`); a click keeps the query and hash (FE-021).
 
 ## i18n (next-intl)
 - Locales: `ru` (default, no URL prefix), `kk`, `en`. All UI strings MUST come from messages — no hardcoded text. Fill ALL THREE locale files for your namespace.
@@ -82,7 +82,7 @@ one signature gradient moment per section at most.
 ## API layer (do NOT modify)
 - `@birlinq/api` — endpoints, one object per area; there is no `cardsApi`, a business card is a `personal` entity:
   - `authApi`: `register` (the body carries `privacy_accepted: true` — FE-015), `login`, `logout`, `logoutAll`, `me`, `updateProfile(body)` (PATCH /auth/me), `changePassword(body)`, `uploadAvatar(file, filename?)`, `removeAvatar()`, `verifyEmail`, `forgotPassword`, `resetPassword`.
-  - `entitiesApi`: `list({ type?, cursor?, limit? })`, `listAll(params?)`, `create(body, { idempotencyKey? })` — always sends an Idempotency-Key; a card comes back with its permanent `alias` —, `get`, `update(id, { title?, status? })`, `remove` — cars and business entities; a card answers 409 `CARD_PERMANENT` whatever its status: hide it with `update(id, { status: "deactivated" })` —, `upsertVehicle`, `upsertContact`, `uploadContactImage(id, "photo" | "cover", file, filename?)`, `updatePrivacy`, `stats(id)`, `createVehicle`. There is no `alias` in any request: the server assigns the address once (backend D-044).
+  - `entitiesApi`: `list({ type?, cursor?, limit? })`, `listAll(params?)`, `create(body, { idempotencyKey? })` — always sends an Idempotency-Key; a card comes back with its permanent `alias` —, `get`, `update(id, { title?, status? })`, `remove` — cars and business entities; a card answers 409 `CARD_PERMANENT` whatever its status: hide it with `update(id, { status: "deactivated" })` —, `upsertVehicle`, `upsertContact`, `uploadContactImage(id, "photo" | "cover", file, filename?)`, `updatePrivacy`, `stats(id)`. A car is `create({ type: "car" })` then `upsertVehicle` — the activation step keeps the created id across retries, so a failed vehicle save never leaves a second empty car. There is no `alias` in any request: the server assigns the address once (backend D-044).
   - `qrApi`: `lookup`, `activate`, `list`, `listAll`, `get`, `pause`, `resume`.
   - `publicApi`: `scan(code, locale?, referrerHost?)`, `card(alias, locale?, referrerHost?)` — `referrerHost` is a bare hostname sent as `?ref=<host>` (no header, so no CORS preflight; the full referrer URL never leaves the browser). On the web it is `pendingReferrerHost()` from `lib/public-url.ts`, taken before the fetch, with `markReferrerSent()` called after the first successful one: once per document, never our own host, never again on a client-side navigation or a language switch —, `vcardUrl(target)` (a string for `<a download>`), `trackEvent(target, body)` (fire-and-forget, `keepalive`), `submitScenario`, `submitLead`, `reportAbuse(target, body)` — `target` is `{ kind: "qr", code }` or `{ kind: "alias", alias }`.
   - `ownerApi`, `pushApi`, `toApiLocale`.

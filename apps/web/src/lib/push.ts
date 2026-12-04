@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useApi } from "@birlinq/platform";
+import { useApi, usePlatform } from "@birlinq/platform";
 
 /**
  * Web push subscription (backend D-034).
@@ -176,6 +176,45 @@ function blockedBeforeApi(platform: PushPlatform): PushState | null {
 
 async function registration(): Promise<ServiceWorkerRegistration> {
   return navigator.serviceWorker.register("/sw.js");
+}
+
+/**
+ * Signing out has to end this browser's push subscription too: the backend
+ * row belongs to the account, so the next person to sign in on this browser
+ * (or nobody at all) would keep getting the previous owner's scan alerts.
+ *
+ * Best called while the session is still valid — the backend call needs
+ * auth. The browser subscription is dropped even if that call fails: a dead
+ * endpoint makes the backend's next send fail with 410, which ends delivery
+ * on its own, so sign-out never waits on, or is blocked by, push.
+ */
+export function useDropPushOnSignOut(): () => Promise<void> {
+  const api = useApi();
+  const { isMock } = usePlatform();
+  return useCallback(async () => {
+    // The /mock preview shares the origin, and so the service worker, with
+    // the real cabinet: its sign-out must not end the owner's real alerts.
+    if (isMock) return;
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    let subscription: PushSubscription | null = null;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      subscription = (await reg?.pushManager.getSubscription()) ?? null;
+    } catch {
+      return; // no worker, no subscription to end
+    }
+    if (subscription === null) return;
+    try {
+      await api.push.unsubscribe(subscription.endpoint);
+    } catch {
+      // See above: the browser-side unsubscribe below still ends delivery.
+    }
+    try {
+      await subscription.unsubscribe();
+    } catch {
+      // Nothing left to do from here; sign-out goes ahead regardless.
+    }
+  }, [api, isMock]);
 }
 
 export function usePush(): UsePush {

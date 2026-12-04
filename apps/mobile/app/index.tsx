@@ -38,9 +38,14 @@ export default function SignInScreen() {
       await refresh();
       router.replace("/dashboard");
     } catch (err) {
-      setError(
-        err instanceof ApiRequestError ? err.message : tc("error")
-      );
+      // The backend's own message is in its language, not the screen's.
+      if (err instanceof ApiRequestError && err.status === 401) {
+        setError(t("errors.invalidCredentials"));
+      } else if (err instanceof ApiRequestError && err.status === 429) {
+        setError(t("errors.rateLimited"));
+      } else {
+        setError(tc("error"));
+      }
     } finally {
       setPending(false);
     }

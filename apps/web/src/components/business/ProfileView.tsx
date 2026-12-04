@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useDropPushOnSignOut } from "@/lib/push";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { LIMITS, type User } from "@birlinq/api";
@@ -57,6 +58,7 @@ function Profile() {
   const href = useHref();
   const { isMock } = usePlatform();
   const { logoutAll } = useAuth();
+  const dropPush = useDropPushOnSignOut();
   const profile = useProfile();
   const { user } = profile;
   const [last, setLast] = useState<{
@@ -65,6 +67,7 @@ function Profile() {
   } | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutAllFailed, setLogoutAllFailed] = useState(false);
 
   // The shell renders its children only once the session is loaded, so
   // this is a type guard more than a state — but a session that dies
@@ -87,14 +90,27 @@ function Profile() {
    * Ends every session of this user, this one included — the API revokes
    * the whole refresh chain — so the only place left to go is the login
    * page. The preview tree has no session to lose; it goes home.
+   *
+   * A failed call stays on this page with an error: the owner pressed this
+   * because they fear someone else is signed in, and a redirect would read
+   * as "done" while those sessions are still valid.
    */
   const signOutEverywhere = async () => {
     setLoggingOut(true);
+    setLogoutAllFailed(false);
     try {
       await logoutAll();
-    } finally {
-      router.replace(href(isMock ? "/" : "/login"));
+    } catch {
+      setLoggingOut(false);
+      setConfirmOpen(false);
+      setLogoutAllFailed(true);
+      return;
     }
+    // Only after success: a failed logout-all leaves the owner signed in,
+    // and their alerts must keep coming. The backend half of this now fails
+    // without a session; the browser half still ends delivery (see push.ts).
+    await dropPush();
+    router.replace(href(isMock ? "/" : "/login"));
   };
 
   return (
@@ -147,6 +163,11 @@ function Profile() {
             {t("logoutAll")}
           </Button>
         </div>
+        {logoutAllFailed && (
+          <p role="alert" className="text-[13px] text-danger">
+            {t("logoutAllFailed")}
+          </p>
+        )}
       </Block>
 
       <section>

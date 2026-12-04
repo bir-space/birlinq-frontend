@@ -1,9 +1,15 @@
 import type { ReactNode } from "react";
 
-type Tone = "accent" | "muted" | "warn" | "danger" | "info";
+/**
+ * `accent` is brand highlight; `success`/`warn`/`danger` are status and stay
+ * independent of it (CLAUDE.md invariant 6) — an activated QR or a resolved
+ * interaction is `success`, not `accent`.
+ */
+export type BadgeTone = "accent" | "success" | "muted" | "warn" | "danger" | "info";
 
-const tones: Record<Tone, string> = {
+const tones: Record<BadgeTone, string> = {
   accent: "bg-accent/15 text-accent-text",
+  success: "bg-success/15 text-success",
   muted: "bg-white/10 text-muted",
   warn: "bg-warn/15 text-warn",
   danger: "bg-danger/15 text-danger",
@@ -16,7 +22,7 @@ export function Badge({
   className = "",
 }: {
   children: ReactNode;
-  tone?: Tone;
+  tone?: BadgeTone;
   className?: string;
 }) {
   return (

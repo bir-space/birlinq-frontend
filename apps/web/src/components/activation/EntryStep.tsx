@@ -129,7 +129,7 @@ export function EntryStep({
           setFormError(t("genericError"));
           setManual(true);
         } else {
-          setFormError(err.message || t("genericError"));
+          setFormError(t("genericError"));
         }
       } else {
         setFormError(t("genericError"));

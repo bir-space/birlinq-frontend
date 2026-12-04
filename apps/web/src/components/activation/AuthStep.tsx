@@ -121,7 +121,7 @@ export function AuthStep({
         } else if (err.status === 429) {
           setErrors({ form: t("errors.rateLimited") });
         } else {
-          setErrors({ form: err.message || t("errors.generic") });
+          setErrors({ form: t("errors.generic") });
         }
       } else {
         setErrors({ form: t("errors.generic") });

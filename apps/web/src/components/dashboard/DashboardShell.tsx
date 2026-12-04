@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useDropPushOnSignOut } from "@/lib/push";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@birlinq/core";
@@ -56,6 +57,7 @@ export function DashboardShell({
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
   const { user, loading, isAuthenticated, logout } = useAuth();
+  const dropPush = useDropPushOnSignOut();
   const router = useRouter();
   const pathname = usePathname();
   const href = useHref();
@@ -121,6 +123,7 @@ export function DashboardShell({
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
+      await dropPush();
       await logout();
     } finally {
       router.replace(href(isMock ? "/" : "/login"));

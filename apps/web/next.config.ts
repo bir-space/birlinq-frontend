@@ -27,6 +27,13 @@ const NOINDEX_PREFIXES = [
   "p",
 ];
 
+/**
+ * Pre-launch (FE-021): unless the build sets `SITE_INDEXABLE=true`, every
+ * response is `noindex, nofollow`. Same rule as `lib/seo.ts`, repeated here
+ * because the config is loaded before the app's path aliases exist.
+ */
+const siteIndexable = process.env.SITE_INDEXABLE === "true";
+
 const prefixed = locales.filter((l) => l !== defaultLocale).join("|");
 const routes = NOINDEX_PREFIXES.join("|");
 const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
@@ -40,6 +47,9 @@ const nextConfig: NextConfig = {
   // resolve that config against the wrong directory.
   eslint: { ignoreDuringBuilds: true },
   async headers() {
+    if (!siteIndexable) {
+      return [{ source: "/:path*", headers: noindex }];
+    }
     return [
       // The default locale has no URL prefix (`localePrefix: "as-needed"`).
       { source: `/:route(${routes})/:path*`, headers: noindex },

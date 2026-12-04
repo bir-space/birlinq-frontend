@@ -643,20 +643,6 @@ export const mockEntitiesApi = {
     return delay({ stats: id === "entity-3" ? MOCK_CARD_STATS : emptyStats() });
   },
 
-  async createVehicle(
-    vehicle: UpsertVehicleRequest,
-    title?: string | null
-  ): Promise<Entity> {
-    const { entity } = await mockEntitiesApi.create({
-      type: "car",
-      ...(title ? { title } : {}),
-    });
-    const { entity: withProfile } = await mockEntitiesApi.upsertVehicle(
-      entity.id,
-      vehicle
-    );
-    return withProfile;
-  },
 };
 
 export const mockQrApi = {

@@ -54,10 +54,26 @@ export { detailsToFieldErrors } from "@birlinq/core";
 export type { FieldErrors } from "@birlinq/core";
 
 /**
- * Only allow same-origin relative redirects for ?next=: one leading "/",
- * not "//" or "/\" (both read as a host), and no backslash anywhere.
+ * Only allow same-origin relative redirects for ?next=.
+ *
+ * The value is resolved with the same WHATWG URL parser the router uses, not
+ * pattern-matched: that parser drops tabs and newlines before reading, so
+ * "/\t/evil.example" becomes "//evil.example" — another host — although it
+ * starts with a single "/". Control characters are refused outright, and
+ * whatever is returned is rebuilt from the parsed path, so the caller never
+ * navigates with the raw string.
  */
+const PARSE_BASE = "https://same-origin.invalid";
+
 export function safeNext(next: string | null): string | null {
-  if (next && /^\/(?![/\\])/.test(next) && !next.includes("\\")) return next;
-  return null;
+  if (!next || !next.startsWith("/")) return null;
+  if (/[\u0000-\u001f\u007f\\]/.test(next)) return null;
+  let url: URL;
+  try {
+    url = new URL(next, PARSE_BASE);
+  } catch {
+    return null;
+  }
+  if (url.origin !== PARSE_BASE) return null;
+  return `${url.pathname}${url.search}${url.hash}`;
 }

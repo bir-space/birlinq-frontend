@@ -8,5 +8,11 @@
     "consent": "Consent to personal data processing"
   },
   "allDocs": "All documents",
-  "backHome": "Back to home"
+  "backHome": "Back to home",
+  "descriptions": {
+    "privacy": "How birlinq collects, stores and protects the personal data of QR sticker owners and visitors.",
+    "terms": "Rules for using birlinq: QR stickers, contact scenarios with the owner, and the account area.",
+    "offer": "Terms of the birlinq public offer for buying QR stickers and subscribing to the service.",
+    "consent": "The consent to personal data processing given when signing up for and using birlinq."
+  }
 }

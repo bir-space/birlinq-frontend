@@ -1,9 +1,12 @@
+import { useTranslations } from "next-intl";
+
 export function Spinner({ className = "" }: { className?: string }) {
+  const t = useTranslations("common");
   return (
     <span
       className={`inline-block size-6 animate-spin rounded-full border-2 border-muted border-t-accent ${className}`}
       role="status"
-      aria-label="Loading"
+      aria-label={t("loading")}
     />
   );
 }
